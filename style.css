@@ -1,10 +1,32 @@
+/* Base16 palette: "caroline" (matches scheme in dotfiles config.nix).
+   Retheming the page means replacing these sixteen values only. */
 :root {
-  --surface: #141211;
-  --on-surface: #b19f8d;
-  --primary: #cbaa7f;
-  --secondary: #597885;
-  --tertiary: #9f6e53;
-  --hover: #a64616;
+  --base00: #1c1213;
+  --base01: #3a2425;
+  --base02: #563837;
+  --base03: #6d4745;
+  --base04: #8b5d57;
+  --base05: #a87569;
+  --base06: #c58d7b;
+  --base07: #e3a68c;
+  --base08: #c24f57;
+  --base09: #a63650;
+  --base0a: #f28171;
+  --base0b: #806c61;
+  --base0c: #6b6566;
+  --base0d: #684c59;
+  --base0e: #a63650;
+  --base0f: #893f45;
+
+  /* Semantic roles. Each maps to a palette slot above, so swapping the
+     sixteen values retints the whole page. Contrast against --surface:
+     on-surface 4.7:1, secondary 6.5:1, tertiary 7.1:1, primary 8.8:1. */
+  --surface: var(--base00);
+  --on-surface: var(--base05);
+  --primary: var(--base07);
+  --secondary: var(--base06);
+  --tertiary: var(--base0a);
+  --hover: var(--base07);
 
   --font-mono: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
 
@@ -16,6 +38,8 @@
   --text-sm: 0.9rem;
   --text-md: 1.1rem;
   --text-lg: clamp(1.75rem, 5vw, 2.5rem);
+
+  color-scheme: dark;
 }
 
 html {
@@ -65,6 +89,18 @@ a {
 a:hover,
 a:focus-visible {
   color: var(--hover);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 0.25em;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--surface);
 }
 
 .cursor {
