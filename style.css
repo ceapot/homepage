@@ -5,9 +5,22 @@
   --secondary: #597885;
   --tertiary: #9f6e53;
   --hover: #a64616;
+
+  --font-mono: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+
+  --space-xs: 0.3rem;
+  --space-sm: 0.9rem;
+  --space-md: 2rem;
+  --space-lg: 3rem;
+
+  --text-sm: 0.9rem;
+  --text-md: 1.1rem;
+  --text-lg: clamp(1.75rem, 5vw, 2.5rem);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -18,19 +31,36 @@ body {
   place-items: center;
   background: var(--surface);
   color: var(--on-surface);
-  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
 }
 
 main {
-  padding: 2rem;
+  padding: var(--space-md);
   text-align: center;
 }
 
 h1 {
-  margin: 0 0 3rem;
+  margin: 0 0 var(--space-lg);
   font-weight: 400;
-  font-size: 2.5rem;
+  font-size: var(--text-lg);
   color: var(--primary);
+}
+
+h2 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--text-md);
+  color: var(--tertiary);
+}
+
+a {
+  color: var(--secondary);
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--hover);
 }
 
 .cursor {
@@ -45,35 +75,19 @@ h1 {
 
 nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 2.5rem;
+  gap: var(--space-md) calc(var(--space-md) + var(--space-xs));
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-sm);
 }
 
-h2 {
-  margin: 0 0 0.3rem;
-  font-size: 1.1rem;
-  color: var(--tertiary);
-}
-
-a {
-  color: var(--secondary);
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-
-a:hover {
-  color: var(--hover);
-}
-
-@media (max-width: 900px) {
-  nav {
-    flex-wrap: wrap;
-    gap: 2rem;
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
   }
 }
