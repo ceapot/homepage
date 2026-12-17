@@ -18,6 +18,10 @@
   --text-lg: clamp(1.75rem, 5vw, 2.5rem);
 }
 
+html {
+  font-size: clamp(16px, 0.94vw, 40px);
+}
+
 *,
 *::before,
 *::after {
