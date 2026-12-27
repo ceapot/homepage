@@ -13,11 +13,6 @@ const SafeStorage = {
         try {
             localStorage.setItem(SafeStorage.prefix + key, JSON.stringify(value));
         } catch (e) { }
-    },
-    remove: (key) => {
-        try {
-            localStorage.removeItem(SafeStorage.prefix + key);
-        } catch (e) { }
     }
 };
 
@@ -252,7 +247,7 @@ const initLogo = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = 64 * dpr;
     canvas.height = 64 * dpr;
-    root.style.setProperty('--logo-size', (64 * displayScale) + 'px');
+    root.style.setProperty('--logo-scale', displayScale);
     gl.viewport(0, 0, canvas.width, canvas.height);
 
     gl.enable(gl.DEPTH_TEST);
@@ -469,132 +464,56 @@ const initLinks = () => {
     const linkContainer = document.getElementById('link-container');
     if (!linkContainer) return;
 
-    const defaultSites = () => ((window.CONFIG && window.CONFIG.links) || []).map((s) => ({ ...s }));
+    const sites = ((window.CONFIG && window.CONFIG.links) || [])
+        .filter((site) => site && site.url && site.name);
 
-    const loadSites = () => {
-        const saved = SafeStorage.get('sites', 'null');
-        if (Array.isArray(saved)) {
-            return saved.filter((s) => s && typeof s.url === 'string' && typeof s.name === 'string');
-        }
-        return defaultSites();
-    };
+    linkContainer.replaceChildren();
 
-    let sites = loadSites();
-    const saveSites = () => SafeStorage.set('sites', sites);
+    sites.forEach((site) => {
+        const row = document.createElement('div');
+        row.className = 'link';
 
-    const normalizeURL = (input) => {
-        let v = input.trim();
-        if (!v) return null;
-        if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+        const a = document.createElement('a');
+        a.href = site.url;
+        if (site.icon) a.dataset.icon = site.icon;
+
+        let cachedIcon = site.icon || null;
         try {
-            const u = new URL(v);
-            return /^https?:$/.test(u.protocol) ? u.href : null;
-        } catch (e) { return null; }
-    };
-
-    const renderLinks = () => {
-        linkContainer.replaceChildren();
-
-        sites.forEach((site, i) => {
-            const row = document.createElement('div');
-            row.className = 'link';
-
-            const a = document.createElement('a');
-            a.href = site.url;
-            if (site.icon) a.dataset.icon = site.icon;
-
-            let cachedIcon = site.icon || null;
-            let origin = '';
-            try {
-                origin = new URL(site.url, window.location.href).origin;
-                if (!cachedIcon) {
-                    cachedIcon = SafeStorage.get(ICON_PREFIX + origin, null);
-                }
-            } catch (e) { }
-
-            let iconEl;
-            if (cachedIcon) {
-                iconEl = document.createElement('img');
-                iconEl.className = 'icon';
-                iconEl.src = cachedIcon;
-                iconEl.alt = '';
-                iconEl.width = 20;
-                iconEl.height = 20;
-                iconEl.decoding = 'async';
-                iconEl.referrerPolicy = 'no-referrer';
-            } else {
-                iconEl = document.createElement('span');
-                iconEl.className = 'icon glyph';
-                iconEl.setAttribute('aria-hidden', 'true');
-                iconEl.textContent = site.name.trim().charAt(0) || '\u00b7';
-            }
-
-            const label = document.createElement('span');
-            label.className = 'label';
-            label.textContent = site.name;
-            a.append(iconEl, label);
-
-            const rm = document.createElement('button');
-            rm.className = 'remove';
-            rm.type = 'button';
-            rm.textContent = '\u00d7';
-            rm.dataset.index = i;
-            rm.title = 'Remove';
-            rm.setAttribute('aria-label', 'Remove ' + site.name);
-
-            row.append(a, rm);
-            linkContainer.append(row);
-
+            const origin = new URL(site.url, window.location.href).origin;
             if (!cachedIcon) {
-                addFavicon(a);
+                cachedIcon = SafeStorage.get(ICON_PREFIX + origin, null);
             }
-        });
+        } catch (e) { }
 
-    };
-
-    linkContainer.addEventListener('click', (e) => {
-        const btn = e.target.closest('.remove');
-        if (!btn) return;
-
-        const [removed] = sites.splice(Number(btn.dataset.index), 1);
-        saveSites();
-
-        const origin = new URL(removed.url).origin;
-        if (!sites.some((s) => new URL(s.url).origin === origin)) {
-            SafeStorage.remove(ICON_PREFIX + origin);
-            delete pendingIcons[origin];
+        let iconEl;
+        if (cachedIcon) {
+            iconEl = document.createElement('img');
+            iconEl.className = 'icon';
+            iconEl.src = cachedIcon;
+            iconEl.alt = '';
+            iconEl.width = 20;
+            iconEl.height = 20;
+            iconEl.decoding = 'async';
+            iconEl.referrerPolicy = 'no-referrer';
+        } else {
+            iconEl = document.createElement('span');
+            iconEl.className = 'icon glyph';
+            iconEl.setAttribute('aria-hidden', 'true');
+            iconEl.textContent = site.name.trim().charAt(0) || '\u00b7';
         }
-        renderLinks();
-    });
 
-    const addForm = document.getElementById('add-form');
-    const urlInput = addForm.elements.url;
+        const label = document.createElement('span');
+        label.className = 'label';
+        label.textContent = site.name;
+        a.append(iconEl, label);
 
-    urlInput.addEventListener('input', () => urlInput.classList.remove('invalid'));
+        row.append(a);
+        linkContainer.append(row);
 
-    addForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const url = normalizeURL(urlInput.value);
-        if (!url) {
-            urlInput.classList.add('invalid');
-            urlInput.focus();
-            return;
+        if (!cachedIcon) {
+            addFavicon(a);
         }
-        const name = addForm.elements.name.value.trim() || new URL(url).hostname.replace(/^www\./, '');
-        sites.push({ name, url });
-        saveSites();
-        renderLinks();
-        addForm.reset();
     });
-
-    document.getElementById('reset-sites').addEventListener('click', () => {
-        if (!confirm('Reset links to the defaults?')) return;
-        sites = defaultSites();
-        saveSites();
-        renderLinks();
-    });
-
-    renderLinks();
 };
 
 const initSettings = () => {
@@ -712,14 +631,9 @@ const initSettings = () => {
         });
     });
 
-    root.dataset.editing = 'false';
-    document.getElementById('opt-edit').addEventListener('change', (e) => {
-        root.dataset.editing = e.target.checked;
-    });
-
     btn.addEventListener('click', () => setMenu(win.hidden));
     document.addEventListener('click', (e) => {
-        if (!e.target.closest('#settings, .remove')) setMenu(false);
+        if (!e.target.closest('#settings')) setMenu(false);
     });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !win.hidden) {

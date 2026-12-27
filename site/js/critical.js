@@ -134,22 +134,19 @@
         var linkContainer = document.getElementById('link-container');
         if (!linkContainer || linkContainer.childElementCount > 0) return;
 
-        var sites = get('sites', 'null');
-        if (!Array.isArray(sites)) {
-            sites = (window.CONFIG && window.CONFIG.links) || [
-                { name: 'Youtube', url: 'https://www.youtube.com/' },
-                { name: 'Reddit', url: 'https://www.reddit.com/' },
-                { name: 'Anime', url: 'https://www.crunchyroll.com/' },
-                { name: 'Github', url: 'https://github.com/' },
-                { name: 'Movies', url: 'https://jellyfin.internal.reli.cc' },
-                { name: 'Agent', url: 'https://hermes.internal.reli.cc/' }
-            ];
-        }
+        var sites = (window.CONFIG && window.CONFIG.links) || [
+            { name: 'Youtube', url: 'https://www.youtube.com/' },
+            { name: 'Reddit', url: 'https://www.reddit.com/' },
+            { name: 'Anime', url: 'https://www.crunchyroll.com/' },
+            { name: 'Github', url: 'https://github.com/' },
+            { name: 'Movies', url: 'https://jellyfin.internal.reli.cc' },
+            { name: 'Agent', url: 'https://hermes.internal.reli.cc/' }
+        ];
 
         var ICON_PREFIX = 'helium_icon-v5:';
         linkContainer.textContent = '';
 
-        sites.forEach(function (site, i) {
+        sites.forEach(function (site) {
             if (!site || !site.url || !site.name) return;
             var row = document.createElement('div');
             row.className = 'link';
@@ -190,16 +187,7 @@
             a.appendChild(iconEl);
             a.appendChild(label);
 
-            var rm = document.createElement('button');
-            rm.className = 'remove';
-            rm.type = 'button';
-            rm.textContent = '\u00d7';
-            rm.dataset.index = i;
-            rm.title = 'Remove';
-            rm.setAttribute('aria-label', 'Remove ' + site.name);
-
             row.appendChild(a);
-            row.appendChild(rm);
             linkContainer.appendChild(row);
         });
     }
@@ -350,7 +338,7 @@
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = 64 * dpr;
         canvas.height = 64 * dpr;
-        root.style.setProperty('--logo-size', (64 * displayScale) + 'px');
+        root.style.setProperty('--logo-scale', displayScale);
         gl.viewport(0, 0, canvas.width, canvas.height);
 
         gl.enable(gl.DEPTH_TEST);
