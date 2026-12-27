@@ -25,25 +25,11 @@
         }
     }
 
-    var VALID_THEMES = ['caroline'];
-
-    var THEME_COLORS = {
-        caroline: { shadow: [0.95, 0.51, 0.44], highlight: [0.95, 0.82, 0.75], themeColor: '#1c1213' }
-    };
-
     // ============================================================
     // PHASE 1: Head initialization (stamps data-* attributes on <html>)
     // ============================================================
     if (!root.dataset.criticalPhase1Done) {
-        var fallbackTheme = (window.CONFIG && window.CONFIG.theme) || 'caroline';
-        var savedTheme = get('theme', JSON.stringify(fallbackTheme));
-        if (VALID_THEMES.indexOf(savedTheme) === -1) savedTheme = 'caroline';
-        root.dataset.theme = savedTheme;
-
-        var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme && THEME_COLORS[savedTheme]) {
-            metaTheme.setAttribute('content', THEME_COLORS[savedTheme].themeColor);
-        }
+        if (window.HeliumPalette) window.HeliumPalette.init();
 
         var configLayout = (window.CONFIG && window.CONFIG.layout) || {};
         var settings = get('settings_v3', '{}');
@@ -57,7 +43,6 @@
         root.dataset.hideDate    = settings.hideDate !== undefined ? settings.hideDate : (configLayout.hideDate || false);
         root.dataset.hideSeparator = settings.hideSeparator !== undefined ? settings.hideSeparator : (configLayout.hideSeparator || false);
         root.dataset.hideLinks   = settings.hideLinks !== undefined ? settings.hideLinks : (configLayout.hideLinks || false);
-        root.dataset.themeView   = settings.themeView === 'dropdown' ? 'dropdown' : (configLayout.themeView === 'dropdown' ? 'dropdown' : 'grid');
         root.dataset.underlineStyle = settings.underlineStyle || configLayout.underlineStyle || 'dither';
         root.dataset.underlineDir   = settings.underlineDir || configLayout.underlineDir || 'center';
         root.dataset.underlineSpeed = settings.underlineSpeed || configLayout.underlineSpeed || 'normal';
@@ -374,12 +359,12 @@
         var uShadowColor = gl.getUniformLocation(prog, 'uShadowColor');
         var uHighlightColor = gl.getUniformLocation(prog, 'uHighlightColor');
 
-        var currentTheme = root.dataset.theme || 'caroline';
-        var themeData = THEME_COLORS[currentTheme] || THEME_COLORS.caroline;
-        var currentShadow = themeData.shadow.slice();
-        var currentHighlight = themeData.highlight.slice();
-        var targetShadow = themeData.shadow.slice();
-        var targetHighlight = themeData.highlight.slice();
+        var palette = window.HeliumPalette;
+        var themeData = palette ? palette.getCurrentTokens() : { logoShadow: [1, 1, 1], logoHighlight: [1, 1, 1] };
+        var currentShadow = themeData.logoShadow.slice();
+        var currentHighlight = themeData.logoHighlight.slice();
+        var targetShadow = themeData.logoShadow.slice();
+        var targetHighlight = themeData.logoHighlight.slice();
 
         var anim = (window.CONFIG && window.CONFIG.animation) || {};
         var displayScale = anim.scale || 1.5;

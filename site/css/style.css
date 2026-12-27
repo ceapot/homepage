@@ -2,7 +2,7 @@
    HELIUM x SIMPLEPAGE - style.css (hand-tuned, no framework)
    ------------------------------------------------------------
    Two voices on one stage:
-     - Helium: caroline gradient, Instrument Sans, soft fade-ups,
+     - Helium: base16 gradient, Instrument Sans, soft fade-ups,
        the pixel-dithered logo. Owns the layout.
      - SimplePage: charcoal greys, monospace, square 2px borders,
        underline-on-hover. Owns the links + settings window.
@@ -13,9 +13,10 @@
    ============================================================ */
 
 /* ============================================================
-   THEME DEFINITIONS
+   PALETTE FALLBACK
    ------------------------------------------------------------
-   Each theme defines:
+   Live values are derived from the dotfiles base16 scheme and
+   applied as inline custom properties by js/palette.js.
      --accent, --accent-mid, --accent-light (stage gradient)
      --el (glow / dither seam / selection highlight)
      --ink (deep shadow tint for hard dither window shadow)
@@ -24,8 +25,7 @@
      --sp-light-accent, --sp-highlight, --sp-text, --danger
    ============================================================ */
 
-:root,
-html[data-theme="caroline"] {
+:root {
     --accent: #1c1213;
     --accent-mid: #3a2425;
     --accent-light: #563837;

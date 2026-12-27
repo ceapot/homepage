@@ -33,28 +33,6 @@ const SafeStorage = {
 
 const root = document.documentElement;
 
-const THEMES = {
-    caroline: {
-        name: 'caroline',
-        themeColor: '#1c1213',
-        logoShadow: [0.95, 0.51, 0.44],
-        logoHighlight: [0.95, 0.82, 0.75]
-    }
-};
-
-const getSavedTheme = () => {
-    const fallback = (window.CONFIG && window.CONFIG.theme) || 'caroline';
-    const saved = SafeStorage.get('theme', `"${fallback}"`);
-    return THEMES[saved] ? saved : 'caroline';
-};
-
-/* critical.js already stamped data-theme; just sync the meta tag here */
-const savedTheme = getSavedTheme();
-const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-if (metaThemeColor && THEMES[savedTheme]) {
-    metaThemeColor.setAttribute('content', THEMES[savedTheme].themeColor);
-}
-
 /* ------------------------------------------------------------
    Session Lifecycle & Instant Startup Continuity
    - data-session is already set by critical.js
@@ -272,13 +250,14 @@ const initLogo = () => {
     const uShadowColor = gl.getUniformLocation(program, 'uShadowColor');
     const uHighlightColor = gl.getUniformLocation(program, 'uHighlightColor');
 
-    const initialThemeKey = getSavedTheme();
-    const initialTheme = THEMES[initialThemeKey] || THEMES.caroline;
+    const initialTokens = window.HeliumPalette
+        ? window.HeliumPalette.getCurrentTokens()
+        : { logoShadow: [1, 1, 1], logoHighlight: [1, 1, 1] };
 
-    let currentShadow = [...initialTheme.logoShadow];
-    let currentHighlight = [...initialTheme.logoHighlight];
-    let targetShadow = [...initialTheme.logoShadow];
-    let targetHighlight = [...initialTheme.logoHighlight];
+    let currentShadow = [...initialTokens.logoShadow];
+    let currentHighlight = [...initialTokens.logoHighlight];
+    let targetShadow = [...initialTokens.logoShadow];
+    let targetHighlight = [...initialTokens.logoHighlight];
 
     window.setLogoColors = (shadow, highlight, immediate = false) => {
         targetShadow = shadow;
@@ -684,7 +663,6 @@ const initSettings = () => {
             hideDate: false,
             hideSeparator: false,
             hideLinks: false,
-            themeView: 'grid',
             underlineStyle: 'dither',
             underlineDir: 'center',
             underlineSpeed: 'normal',
@@ -714,8 +692,6 @@ const initSettings = () => {
     setMenu(false);
 
     const applySettings = () => {
-        const isDropdown = settings.themeView === 'dropdown';
-
         // CSS reads these attributes
         root.dataset.icons = settings.icons;
         root.dataset.row = settings.row;
@@ -725,7 +701,6 @@ const initSettings = () => {
         root.dataset.hideDate = settings.hideDate;
         root.dataset.hideSeparator = settings.hideSeparator;
         root.dataset.hideLinks = settings.hideLinks;
-        root.dataset.themeView = isDropdown ? 'dropdown' : 'grid';
         root.dataset.underlineStyle = settings.underlineStyle || 'dither';
         root.dataset.underlineDir = settings.underlineDir || 'center';
         root.dataset.underlineSpeed = settings.underlineSpeed || 'normal';
@@ -746,13 +721,6 @@ const initSettings = () => {
             b.classList.toggle('active', active);
             b.setAttribute('aria-pressed', String(active));
         });
-
-        // Theme view toggle button text: show active mode (grid when grid, dropdown when dropdown)
-        const themeViewBtn = document.getElementById('theme-view-btn');
-        if (themeViewBtn) {
-            themeViewBtn.textContent = isDropdown ? 'dropdown' : 'grid';
-            themeViewBtn.classList.toggle('active', isDropdown);
-        }
 
         // Live refresh clock
         if (window.refreshClock) window.refreshClock();
@@ -783,74 +751,11 @@ const initSettings = () => {
             setCollapsed(true, false);
         }
 
-        header.addEventListener('click', (e) => {
-            if (e.target.closest('#theme-view-btn')) return;
+        header.addEventListener('click', () => {
             const isCurrentlyCollapsed = groupEl.dataset.collapsed === 'true';
             setCollapsed(!isCurrentlyCollapsed, true);
         });
     });
-
-    // ---------- Theme controls ----------
-    const defaultTheme = (window.CONFIG && window.CONFIG.theme) || 'caroline';
-    let currentTheme = SafeStorage.get('theme', `"${defaultTheme}"`);
-    if (!THEMES[currentTheme]) currentTheme = 'caroline';
-
-    const themeSelect = document.getElementById('theme-select');
-    if (themeSelect) {
-        themeSelect.value = currentTheme;
-        themeSelect.addEventListener('change', (e) => {
-            applyTheme(e.target.value);
-        });
-    }
-
-    const themeViewBtn = document.getElementById('theme-view-btn');
-    if (themeViewBtn) {
-        themeViewBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const current = settings.themeView === 'dropdown' ? 'dropdown' : 'grid';
-            settings.themeView = current === 'dropdown' ? 'grid' : 'dropdown';
-            applySettings();
-        });
-    }
-
-    const applyTheme = (themeName, immediate = false) => {
-        if (!THEMES[themeName]) themeName = 'caroline';
-        currentTheme = themeName;
-        root.dataset.theme = themeName;
-
-        // Sync browser UI theme-color meta tag
-        const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-        if (metaThemeColor) {
-            metaThemeColor.setAttribute('content', THEMES[themeName].themeColor);
-        }
-
-        // Sync active state on theme segmented buttons
-        document.querySelectorAll('[data-theme]').forEach((b) => {
-            const active = b.dataset.theme === themeName;
-            b.classList.toggle('active', active);
-            b.setAttribute('aria-pressed', String(active));
-        });
-
-        // Sync theme dropdown select value
-        if (themeSelect) {
-            themeSelect.value = themeName;
-        }
-
-        // Update WebGL logo shader tint
-        if (window.setLogoColors) {
-            window.setLogoColors(THEMES[themeName].logoShadow, THEMES[themeName].logoHighlight, immediate);
-        }
-
-        SafeStorage.set('theme', themeName);
-    };
-
-    document.querySelectorAll('[data-theme]').forEach((b) => {
-        b.addEventListener('click', () => {
-            applyTheme(b.dataset.theme);
-        });
-    });
-
-    applyTheme(currentTheme, true);
 
     // checkboxes
     document.querySelectorAll('[data-setting]').forEach((box) => {
@@ -935,8 +840,18 @@ const initLenis = () => {
     window.lenis = windowLenis;
 };
 
+const initPalette = () => {
+    if (!window.HeliumPalette) return;
+    window.HeliumPalette.refresh().then((tokens) => {
+        if (tokens && window.setLogoColors) {
+            window.setLogoColors(tokens.logoShadow, tokens.logoHighlight);
+        }
+    });
+};
+
 const start = () => {
     initLogo();
+    initPalette();
     initClock();
 
     /* ------------------------------------------------------------
@@ -950,7 +865,8 @@ const start = () => {
     initLenis();
 
     const _startupMs = (performance.now() - _perfStart).toFixed(2);
-    console.log(`%c[Helium]%c Ready in ${_startupMs}ms (Instant Startup)`, 'color: #adc2ff; font-weight: bold;', 'color: inherit;');
+    const accent = getComputedStyle(root).getPropertyValue('--sp-light-accent').trim() || 'inherit';
+    console.log(`%c[Helium]%c Ready in ${_startupMs}ms (Instant Startup)`, `color: ${accent}; font-weight: bold;`, 'color: inherit;');
 };
 
 if (document.getElementById('app-3d') && document.getElementById('link-container')) {

@@ -12,11 +12,13 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
     <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="js/palette.js" as="script">
     <link rel="preload" href="js/critical.js" as="script">
     <link rel="preload" href="config.js" as="script">
     <link rel="preload" href="js/app.js" as="script">
     <!-- Configuration and critical tokens stamp synchronously in head before first paint -->
     <script src="config.js"></script>
+    <script src="js/palette.js"></script>
     <script src="js/critical.js"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -29,30 +31,7 @@
 
         <div id="window" hidden>
             <div class="panel" role="region" aria-label="Settings" data-lenis-prevent>
-                <!-- 1. THEME SECTION -->
-                <section class="group" id="sec-theme" aria-labelledby="group-theme">
-                    <div class="group-header" data-toggle-group="theme">
-                        <h2 id="group-theme" class="group-title">theme</h2>
-                        <div class="group-header-actions">
-                            <button type="button" id="theme-view-btn" class="mini-btn" title="Toggle grid / dropdown view">grid</button>
-                            <button type="button" class="group-toggle-btn" aria-expanded="true" aria-label="Toggle theme section">
-                                <span class="toggle-symbol">−</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="group-body">
-                        <select id="theme-select" class="retro-select" aria-label="Theme dropdown">
-                            <option value="caroline">caroline (default)</option>
-                        </select>
-                        <div class="segmented theme-grid" role="group" aria-labelledby="group-theme">
-                            <button type="button" data-theme="caroline">caroline</button>
-                        </div>
-                    </div>
-                </section>
-
-                <hr>
-
-                <!-- 2. DISPLAY SECTION -->
+                <!-- 1. DISPLAY SECTION -->
                 <section class="group" id="sec-display" aria-labelledby="group-display">
                     <div class="group-header" data-toggle-group="display">
                         <h2 id="group-display" class="group-title">display</h2>

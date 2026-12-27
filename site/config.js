@@ -33,13 +33,14 @@ window.CONFIG = {
         { name: 'Cobalt', url: 'https://cobalt.meowing.de/' }
     ],
     /**
-     * THEME
-     * -----
-     * Default color theme for the page.
-     * Options: 'caroline'
-     * Can be changed anytime via the settings window.
+     * PALETTE
+     * -------
+     * Colors follow the base16 scheme configured in the dotfiles repo.
      */
-    theme: 'caroline',
+    palette: {
+        configUrl: 'https://raw.githubusercontent.com/ceapot/dotfiles/main/modules/autoload/config.nix',
+        schemesBaseUrl: 'https://raw.githubusercontent.com/tinted-theming/schemes/master/base16/'
+    },
     /**
      * LAYOUT DEFAULTS
      * ---------------
@@ -54,7 +55,6 @@ window.CONFIG = {
         hideDate: false,
         hideSeparator: false,
         hideLinks: false,
-        themeView: 'grid', // 'grid' | 'dropdown'
         // Hover Underline Customization
         underlineStyle: 'dither', // 'dither' | 'solid' | 'dashed' | 'dotted' | 'double' | 'none'
         underlineDir: 'center',   // 'center' | 'left' | 'right' | 'instant'
