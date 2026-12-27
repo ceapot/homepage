@@ -17,7 +17,7 @@
         if (window.HeliumPalette) window.HeliumPalette.init();
 
         var configLayout = (window.CONFIG && window.CONFIG.layout) || {};
-        var settings = get('settings_v3', '{}');
+        var settings = get('settings_v4', '{}');
         if (!settings || typeof settings !== 'object') settings = {};
 
         root.dataset.icons       = settings.icons !== undefined ? settings.icons : (configLayout.icons !== undefined ? configLayout.icons : false);
@@ -36,7 +36,7 @@
         root.dataset.showSeconds    = (settings.showSeconds !== undefined ? settings.showSeconds : configLayout.showSeconds) ? 'true' : 'false';
         root.dataset.clockStyle     = settings.clockStyle || configLayout.clockStyle || 'sans';
         root.dataset.dateStyle      = settings.dateStyle || configLayout.dateStyle || 'sans';
-        root.dataset.clockSize      = settings.clockSize || configLayout.clockSize || 'normal';
+        root.dataset.clockSize      = settings.clockSize || configLayout.clockSize || 'compact';
         root.dataset.dateFormat     = settings.dateFormat || configLayout.dateFormat || 'full';
 
         var SESSION_TIMEOUT_MS = 15 * 60 * 1000;

@@ -33,7 +33,7 @@ window.CONFIG = {
         showSeconds: false,
         clockStyle: 'sans',
         dateStyle: 'sans',
-        clockSize: 'normal',
+        clockSize: 'compact',
         dateFormat: 'full'
     },
     search: {

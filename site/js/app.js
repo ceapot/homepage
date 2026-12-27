@@ -535,12 +535,12 @@ const initSettings = () => {
             showSeconds: false,
             clockStyle: 'sans',
             dateStyle: 'sans',
-            clockSize: 'normal',
+            clockSize: 'compact',
             dateFormat: 'full'
         },
         (window.CONFIG && window.CONFIG.layout) || {}
     );
-    const settings = Object.assign({}, DEFAULTS, SafeStorage.get('settings_v3', '{}'));
+    const settings = Object.assign({}, DEFAULTS, SafeStorage.get('settings_v4', '{}'));
 
     const btn = document.getElementById('settings-btn');
     const win = document.getElementById('window');
@@ -572,7 +572,7 @@ const initSettings = () => {
         root.dataset.showSeconds = settings.showSeconds ? 'true' : 'false';
         root.dataset.clockStyle = settings.clockStyle || 'sans';
         root.dataset.dateStyle = settings.dateStyle || 'sans';
-        root.dataset.clockSize = settings.clockSize || 'normal';
+        root.dataset.clockSize = settings.clockSize || 'compact';
         root.dataset.dateFormat = settings.dateFormat || 'full';
 
         document.querySelectorAll('[data-setting]').forEach((box) => {
@@ -586,7 +586,7 @@ const initSettings = () => {
 
         if (window.refreshClock) window.refreshClock();
 
-        SafeStorage.set('settings_v3', settings);
+        SafeStorage.set('settings_v4', settings);
     };
 
     const collapsedState = SafeStorage.get('collapsed_groups', '{}');
