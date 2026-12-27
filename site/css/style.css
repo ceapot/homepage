@@ -113,11 +113,10 @@ a:focus-visible {
 .logo-wrap {
     margin-bottom: var(--space-md);
     pointer-events: none;
-    opacity: 1;
-    transform: none;
 }
 
-#app-3d {
+#app-3d,
+.logo-fallback {
     display: block;
     width: var(--logo-size);
     height: var(--logo-size);
@@ -130,8 +129,6 @@ a:focus-visible {
     margin-bottom: var(--space-lg);
     text-align: center;
     pointer-events: none;
-    opacity: 1;
-    transform: none;
 }
 
 #clock {
@@ -168,8 +165,6 @@ a:focus-visible {
     margin-bottom: var(--space-lg);
     color: rgba(var(--el), 0.45);
     background: var(--dither);
-    opacity: 1;
-    transform: none;
 }
 
 .link-container {
@@ -180,8 +175,6 @@ a:focus-visible {
     gap: var(--space-xs) calc(var(--space-md) * 1.2);
     font-family: var(--mono);
     font-size: var(--link-size);
-    opacity: 1;
-    transform: none;
 }
 
 .link {
@@ -236,4 +229,12 @@ a:focus-visible {
 ::selection {
     background: rgba(var(--el), 0.3);
     color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html,
+    .link a,
+    .label::after {
+        transition: none;
+    }
 }
