@@ -3,10 +3,10 @@
    ------------------------------------------------------------
    Two-phase critical rendering engine:
    Phase 1 (in <head>): stamps data-* attributes on <html> synchronously
-     before first paint so CSS applies the correct theme and layout tokens.
+     before first paint so CSS applies the palette and layout tokens.
    Phase 2 (right after <main>): populates the clock, date, links, and
      draws the 3D dither logo frame 1 synchronously BEFORE the browser paints.
-   Eliminates both the flash of default theme / clock and the split second
+   Eliminates both the flash of default palette / clock and the split second
    of empty space / missing components on startup.
    ============================================================ */
 
@@ -360,11 +360,11 @@
         var uHighlightColor = gl.getUniformLocation(prog, 'uHighlightColor');
 
         var palette = window.HeliumPalette;
-        var themeData = palette ? palette.getCurrentTokens() : { logoShadow: [1, 1, 1], logoHighlight: [1, 1, 1] };
-        var currentShadow = themeData.logoShadow.slice();
-        var currentHighlight = themeData.logoHighlight.slice();
-        var targetShadow = themeData.logoShadow.slice();
-        var targetHighlight = themeData.logoHighlight.slice();
+        var paletteData = palette ? palette.getCurrentTokens() : { logoShadow: [1, 1, 1], logoHighlight: [1, 1, 1] };
+        var currentShadow = paletteData.logoShadow.slice();
+        var currentHighlight = paletteData.logoHighlight.slice();
+        var targetShadow = paletteData.logoShadow.slice();
+        var targetHighlight = paletteData.logoHighlight.slice();
 
         var anim = (window.CONFIG && window.CONFIG.animation) || {};
         var displayScale = anim.scale || 1.5;

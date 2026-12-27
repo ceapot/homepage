@@ -116,7 +116,6 @@
                 '--accent-light': accentLight,
                 '--el': channels(lightAccent),
                 '--ink': channels(shade(palette.base00, 0.5)),
-                '--theme-color': surface,
                 '--sp-background': shade(palette.base00, 0.72),
                 '--sp-panel-bg': panelBg,
                 '--sp-dark-accent': panelBg,
@@ -159,7 +158,6 @@
             root.style.setProperty(key, value);
         });
         root.dataset.palette = tokens.name;
-        root.dataset.theme = tokens.name;
 
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', tokens.themeColor);
