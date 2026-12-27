@@ -23,6 +23,29 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Pages
         uses: actions/configure-pages@v6
+      - name: Check site
+        run: |
+          for f in site/config.js site/js/palette.js site/js/app.js; do
+            node --check "$f"
+          done
+          node --test test/palette.test.mjs
+          node - <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const check = (base, refs) => {
+            for (const ref of refs) {
+              if (/^(?:[a-z]+:|\/\/|#)/i.test(ref)) continue;
+              const file = path.resolve(base, ref);
+              if (!file.startsWith(path.resolve('site') + path.sep) || !fs.existsSync(file)) {
+                throw new Error(`Missing local asset: ${ref} (from ${base})`);
+              }
+            }
+          };
+          const html = fs.readFileSync('site/index.html', 'utf8');
+          check('site', [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1]));
+          const css = fs.readFileSync('site/css/style.css', 'utf8');
+          check('site/css', [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1].replace(/['"]/g, '')));
+          NODE
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

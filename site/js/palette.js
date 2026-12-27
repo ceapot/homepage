@@ -60,7 +60,7 @@
     };
 
     const parseSchemeName = (text) => {
-        const match = text.match(/scheme\s*=\s*"([^"]+)"/);
+        const match = text.match(/^[ \t]*scheme\s*=\s*"([^"]+)"/m);
         if (!match) return null;
         const value = match[1];
         const themed = value.match(/(?:^|\/)themes\/([^/"$]+)\.ya?ml$/);
@@ -131,6 +131,9 @@
 
         const icon = document.querySelector('link[rel~="icon"]');
         if (icon) icon.setAttribute('href', tokens.favicon);
+
+        const fallbackLogo = document.querySelector('img.logo-fallback');
+        if (fallbackLogo) fallbackLogo.src = tokens.favicon;
     };
 
     const init = () => {
@@ -141,33 +144,52 @@
     };
 
     const fetchText = async (url) => {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const res = await fetch(url, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(5000)
+        });
+        if (!res.ok) {
+            const error = new Error('HTTP ' + res.status);
+            error.status = res.status;
+            throw error;
+        }
         return res.text();
     };
 
     const refresh = async () => {
         try {
             const schemeName = parseSchemeName(await fetchText(CONFIG_URL));
-            if (!schemeName) return null;
+            if (!schemeName) {
+                console.warn('Palette: no scheme found in config');
+                return null;
+            }
 
             let schemeText = null;
             for (const base of [SCHEMES_BASE_URL, LEGACY_SCHEMES_BASE_URL]) {
                 try {
                     schemeText = await fetchText(base + encodeURIComponent(schemeName) + '.yaml');
                     break;
-                } catch (e) { }
+                } catch (e) {
+                    if (e.status !== 404) throw e;
+                }
             }
-            if (!schemeText) return null;
+            if (!schemeText) {
+                console.warn('Palette: scheme not found: ' + schemeName);
+                return null;
+            }
 
             const palette = parseBase16(schemeText);
-            if (!palette) return null;
+            if (!palette) {
+                console.warn('Palette: invalid scheme: ' + schemeName);
+                return null;
+            }
 
             const tokens = buildTokens(schemeName, palette);
             writeCache(schemeName, palette);
             applyTokens(tokens);
             return tokens;
         } catch (e) {
+            console.warn('Palette refresh failed', e);
             return null;
         }
     };

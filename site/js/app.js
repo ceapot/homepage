@@ -2,9 +2,27 @@ const root = document.documentElement;
 
 window.setLogoColors = (shadow, highlight) => {};
 
+let visibilityHandler = null;
+
+const showLogoFallback = (canvas) => {
+    canvas.style.display = 'none';
+    if (canvas.parentElement.querySelector('.logo-fallback')) return;
+    const img = document.createElement('img');
+    img.className = 'logo-fallback';
+    img.alt = '';
+    img.src = window.HeliumPalette
+        ? window.HeliumPalette.getCurrentTokens().favicon
+        : 'assets/icons/favicon.svg';
+    canvas.after(img);
+};
+
 const initLogo = () => {
     const canvas = document.getElementById('app-3d');
     if (!canvas) return;
+
+    const oldFallback = canvas.parentElement.querySelector('.logo-fallback');
+    if (oldFallback) oldFallback.remove();
+    canvas.style.display = '';
 
     const gl = canvas.getContext('webgl', {
         alpha: true,
@@ -13,7 +31,7 @@ const initLogo = () => {
         powerPreference: 'low-power'
     }) || canvas.getContext('experimental-webgl');
     if (!gl) {
-        canvas.remove();
+        showLogoFallback(canvas);
         return;
     }
 
@@ -57,7 +75,7 @@ const initLogo = () => {
     gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fragmentShader));
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        canvas.remove();
+        showLogoFallback(canvas);
         return;
     }
     gl.useProgram(program);
@@ -171,24 +189,22 @@ const initLogo = () => {
         ? window.HeliumPalette.getCurrentTokens()
         : { logoShadow: [1, 1, 1], logoHighlight: [1, 1, 1] };
 
-    let currentShadow = [...initialTokens.logoShadow];
-    let currentHighlight = [...initialTokens.logoHighlight];
+    const reduceMotion = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        : false;
     let targetShadow = [...initialTokens.logoShadow];
     let targetHighlight = [...initialTokens.logoHighlight];
+    let draw = () => {};
 
-    window.setLogoColors = (shadow, highlight, immediate = false) => {
+    window.setLogoColors = (shadow, highlight) => {
         targetShadow = shadow;
         targetHighlight = highlight;
-        if (immediate) {
-            currentShadow = [...shadow];
-            currentHighlight = [...highlight];
-        }
+        if (reduceMotion) draw();
     };
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = 64 * dpr;
     canvas.height = 64 * dpr;
-    root.style.setProperty('--logo-scale', 1.5);
     gl.viewport(0, 0, canvas.width, canvas.height);
 
     gl.enable(gl.DEPTH_TEST);
@@ -211,20 +227,19 @@ const initLogo = () => {
     const rotationAnchor = Date.now();
     const modelView = new Float32Array(16);
     let running = true;
+    let frameId = 0;
 
-    const draw = () => {
-        const scale = 1;
-
-        const totalElapsed = (Date.now() - rotationAnchor);
+    draw = () => {
+        const totalElapsed = reduceMotion ? 0 : Date.now() - rotationAnchor;
         const rx = (totalElapsed * speedX) % (Math.PI * 2);
         const ry = (totalElapsed * speedY) % (Math.PI * 2);
         const sa = Math.sin(rx), ca = Math.cos(rx);
         const sb = Math.sin(ry), cb = Math.cos(ry);
 
         modelView.set([
-            cb * scale, sa * sb * scale, -ca * sb * scale, 0,
-            0, ca * scale, sa * scale, 0,
-            sb * scale, -sa * cb * scale, ca * cb * scale, 0,
+            cb, sa * sb, -ca * sb, 0,
+            0, ca, sa, 0,
+            sb, -sa * cb, ca * cb, 0,
             0, 0, -10, 1
         ]);
 
@@ -239,17 +254,31 @@ const initLogo = () => {
     draw();
 
     const loop = () => {
-        if (!running) return;
+        if (!running || reduceMotion) return;
         draw();
-        requestAnimationFrame(loop);
+        frameId = requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    if (!reduceMotion) frameId = requestAnimationFrame(loop);
 
-    document.addEventListener('visibilitychange', () => {
-        const wasPaused = !running;
-        running = !document.hidden;
-        if (wasPaused && running) requestAnimationFrame(loop);
-    });
+    canvas.addEventListener('webglcontextlost', (event) => {
+        event.preventDefault();
+        running = false;
+        cancelAnimationFrame(frameId);
+        showLogoFallback(canvas);
+    }, { once: true });
+    canvas.addEventListener('webglcontextrestored', () => initLogo(), { once: true });
+
+    if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
+    visibilityHandler = () => {
+        if (document.hidden) {
+            running = false;
+            cancelAnimationFrame(frameId);
+        } else if (!running) {
+            running = true;
+            if (!reduceMotion) frameId = requestAnimationFrame(loop);
+        }
+    };
+    document.addEventListener('visibilitychange', visibilityHandler);
 };
 
 const initClock = () => {
@@ -281,8 +310,17 @@ const initClock = () => {
         if (dateEl) dateEl.textContent = dateStr;
     };
 
+    const schedule = () => {
+        const now = new Date();
+        const delay = 60000 - now.getSeconds() * 1000 - now.getMilliseconds();
+        setTimeout(() => {
+            updateClock();
+            schedule();
+        }, delay);
+    };
+
     updateClock();
-    setInterval(updateClock, 1000);
+    schedule();
 };
 
 const initLinks = () => {
