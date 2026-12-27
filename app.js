@@ -643,7 +643,7 @@ const initSettings = () => {
         },
         (window.CONFIG && window.CONFIG.layout) || {}
     );
-    const settings = Object.assign({}, DEFAULTS, SafeStorage.get('settings', '{}'));
+    const settings = Object.assign({}, DEFAULTS, SafeStorage.get('settings_v2', '{}'));
 
     const btn = document.getElementById('settings-btn');
     const win = document.getElementById('window');
@@ -702,7 +702,7 @@ const initSettings = () => {
         // Live refresh clock
         if (window.refreshClock) window.refreshClock();
 
-        SafeStorage.set('settings', settings);
+        SafeStorage.set('settings_v2', settings);
     };
 
     // ---------- Collapsible Section Groups ----------

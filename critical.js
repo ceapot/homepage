@@ -46,7 +46,7 @@
         }
 
         var configLayout = (window.CONFIG && window.CONFIG.layout) || {};
-        var settings = get('settings', '{}');
+        var settings = get('settings_v2', '{}');
         if (!settings || typeof settings !== 'object') settings = {};
 
         root.dataset.icons       = settings.icons !== undefined ? settings.icons : (configLayout.icons !== undefined ? configLayout.icons : false);
