@@ -25,36 +25,19 @@
         }
     }
 
-    var VALID_THEMES = [
-        'indigo', 'obsidian', 'emerald', 'crimson', 'amber', 'violet',
-        'cyberpunk', 'dracula', 'nord', 'solarized', 'tokyo', 'gruvbox',
-        'monochrome', 'c64'
-    ];
+    var VALID_THEMES = ['caroline'];
 
     var THEME_COLORS = {
-        indigo:     { shadow: [0.38, 0.52, 0.95], highlight: [0.92, 0.95, 1.00], themeColor: '#152671' },
-        obsidian:   { shadow: [0.36, 0.36, 0.44], highlight: [0.96, 0.97, 1.00], themeColor: '#101014' },
-        emerald:    { shadow: [0.15, 0.68, 0.50], highlight: [0.88, 1.00, 0.94], themeColor: '#06211a' },
-        crimson:    { shadow: [0.85, 0.28, 0.48], highlight: [1.00, 0.90, 0.95], themeColor: '#290819' },
-        amber:      { shadow: [0.88, 0.55, 0.16], highlight: [1.00, 0.96, 0.82], themeColor: '#241306' },
-        violet:     { shadow: [0.68, 0.32, 0.94], highlight: [0.98, 0.92, 1.00], themeColor: '#1c0933' },
-        cyberpunk:  { shadow: [0.08, 0.45, 0.20], highlight: [0.35, 1.00, 0.45], themeColor: '#05140b' },
-        dracula:    { shadow: [0.55, 0.35, 0.85], highlight: [1.00, 0.65, 0.85], themeColor: '#1e1f29' },
-        nord:       { shadow: [0.30, 0.55, 0.70], highlight: [0.85, 0.95, 1.00], themeColor: '#1d212a' },
-        solarized:  { shadow: [0.10, 0.60, 0.55], highlight: [0.90, 0.80, 0.30], themeColor: '#001e26' },
-        tokyo:      { shadow: [0.40, 0.45, 0.90], highlight: [0.80, 0.70, 1.00], themeColor: '#13141c' },
-        gruvbox:    { shadow: [0.85, 0.45, 0.15], highlight: [0.95, 0.85, 0.55], themeColor: '#1d2021' },
-        monochrome: { shadow: [0.30, 0.30, 0.30], highlight: [1.00, 1.00, 1.00], themeColor: '#000000' },
-        c64:        { shadow: [0.45, 0.40, 0.80], highlight: [0.90, 0.92, 1.00], themeColor: '#251c5a' }
+        caroline: { shadow: [0.95, 0.51, 0.44], highlight: [0.95, 0.82, 0.75], themeColor: '#1c1213' }
     };
 
     // ============================================================
     // PHASE 1: Head initialization (stamps data-* attributes on <html>)
     // ============================================================
     if (!root.dataset.criticalPhase1Done) {
-        var fallbackTheme = (window.CONFIG && window.CONFIG.theme) || 'indigo';
+        var fallbackTheme = (window.CONFIG && window.CONFIG.theme) || 'caroline';
         var savedTheme = get('theme', JSON.stringify(fallbackTheme));
-        if (VALID_THEMES.indexOf(savedTheme) === -1) savedTheme = 'indigo';
+        if (VALID_THEMES.indexOf(savedTheme) === -1) savedTheme = 'caroline';
         root.dataset.theme = savedTheme;
 
         var metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -66,7 +49,7 @@
         var settings = get('settings', '{}');
         if (!settings || typeof settings !== 'object') settings = {};
 
-        root.dataset.icons       = settings.icons !== undefined ? settings.icons : (configLayout.icons !== undefined ? configLayout.icons : true);
+        root.dataset.icons       = settings.icons !== undefined ? settings.icons : (configLayout.icons !== undefined ? configLayout.icons : false);
         root.dataset.row         = settings.row !== undefined ? settings.row : (configLayout.row !== undefined ? configLayout.row : true);
         root.dataset.align       = settings.align || configLayout.align || 'left';
         root.dataset.iconAlign   = settings.iconAlign || configLayout.iconAlign || 'text';
@@ -79,7 +62,7 @@
         root.dataset.underlineDir   = settings.underlineDir || configLayout.underlineDir || 'center';
         root.dataset.underlineSpeed = settings.underlineSpeed || configLayout.underlineSpeed || 'normal';
         root.dataset.underlineGap   = settings.underlineGap || configLayout.underlineGap || 'normal';
-        root.dataset.timeFormat     = settings.timeFormat || configLayout.timeFormat || '24h';
+        root.dataset.timeFormat     = settings.timeFormat || configLayout.timeFormat || '12h';
         root.dataset.showSeconds    = (settings.showSeconds !== undefined ? settings.showSeconds : configLayout.showSeconds) ? 'true' : 'false';
         root.dataset.clockStyle     = settings.clockStyle || configLayout.clockStyle || 'sans';
         root.dataset.dateStyle      = settings.dateStyle || configLayout.dateStyle || 'sans';
@@ -114,7 +97,7 @@
         if (!clockEl && !dateEl) return;
 
         var now = new Date();
-        var timeFormat = root.dataset.timeFormat || '24h';
+        var timeFormat = root.dataset.timeFormat || '12h';
         var showSeconds = root.dataset.showSeconds === 'true';
         var dateFormat = root.dataset.dateFormat || 'full';
 
@@ -328,8 +311,8 @@
         var uShadowColor = gl.getUniformLocation(prog, 'uShadowColor');
         var uHighlightColor = gl.getUniformLocation(prog, 'uHighlightColor');
 
-        var currentTheme = root.dataset.theme || 'indigo';
-        var themeData = THEME_COLORS[currentTheme] || THEME_COLORS.indigo;
+        var currentTheme = root.dataset.theme || 'caroline';
+        var themeData = THEME_COLORS[currentTheme] || THEME_COLORS.caroline;
         var currentShadow = themeData.shadow.slice();
         var currentHighlight = themeData.highlight.slice();
         var targetShadow = themeData.shadow.slice();

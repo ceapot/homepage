@@ -34,96 +34,18 @@ const SafeStorage = {
 const root = document.documentElement;
 
 const THEMES = {
-    indigo: {
-        name: 'indigo',
-        themeColor: '#152671',
-        logoShadow: [0.38, 0.52, 0.95],
-        logoHighlight: [0.92, 0.95, 1.00]
-    },
-    obsidian: {
-        name: 'obsidian',
-        themeColor: '#101014',
-        logoShadow: [0.36, 0.36, 0.44],
-        logoHighlight: [0.96, 0.97, 1.00]
-    },
-    emerald: {
-        name: 'emerald',
-        themeColor: '#06211a',
-        logoShadow: [0.15, 0.68, 0.50],
-        logoHighlight: [0.88, 1.00, 0.94]
-    },
-    crimson: {
-        name: 'crimson',
-        themeColor: '#290819',
-        logoShadow: [0.85, 0.28, 0.48],
-        logoHighlight: [1.00, 0.90, 0.95]
-    },
-    amber: {
-        name: 'amber',
-        themeColor: '#241306',
-        logoShadow: [0.88, 0.55, 0.16],
-        logoHighlight: [1.00, 0.96, 0.82]
-    },
-    violet: {
-        name: 'violet',
-        themeColor: '#1c0933',
-        logoShadow: [0.68, 0.32, 0.94],
-        logoHighlight: [0.98, 0.92, 1.00]
-    },
-    cyberpunk: {
-        name: 'cyberpunk',
-        themeColor: '#05140b',
-        logoShadow: [0.08, 0.45, 0.20],
-        logoHighlight: [0.35, 1.00, 0.45]
-    },
-    dracula: {
-        name: 'dracula',
-        themeColor: '#1e1f29',
-        logoShadow: [0.55, 0.35, 0.85],
-        logoHighlight: [1.00, 0.65, 0.85]
-    },
-    nord: {
-        name: 'nord',
-        themeColor: '#1d212a',
-        logoShadow: [0.30, 0.55, 0.70],
-        logoHighlight: [0.85, 0.95, 1.00]
-    },
-    solarized: {
-        name: 'solarized',
-        themeColor: '#001e26',
-        logoShadow: [0.10, 0.60, 0.55],
-        logoHighlight: [0.90, 0.80, 0.30]
-    },
-    tokyo: {
-        name: 'tokyo',
-        themeColor: '#13141c',
-        logoShadow: [0.40, 0.45, 0.90],
-        logoHighlight: [0.80, 0.70, 1.00]
-    },
-    gruvbox: {
-        name: 'gruvbox',
-        themeColor: '#1d2021',
-        logoShadow: [0.85, 0.45, 0.15],
-        logoHighlight: [0.95, 0.85, 0.55]
-    },
-    monochrome: {
-        name: 'monochrome',
-        themeColor: '#000000',
-        logoShadow: [0.30, 0.30, 0.30],
-        logoHighlight: [1.00, 1.00, 1.00]
-    },
-    c64: {
-        name: 'c64',
-        themeColor: '#251c5a',
-        logoShadow: [0.45, 0.40, 0.80],
-        logoHighlight: [0.90, 0.92, 1.00]
+    caroline: {
+        name: 'caroline',
+        themeColor: '#1c1213',
+        logoShadow: [0.95, 0.51, 0.44],
+        logoHighlight: [0.95, 0.82, 0.75]
     }
 };
 
 const getSavedTheme = () => {
-    const fallback = (window.CONFIG && window.CONFIG.theme) || 'indigo';
+    const fallback = (window.CONFIG && window.CONFIG.theme) || 'caroline';
     const saved = SafeStorage.get('theme', `"${fallback}"`);
-    return THEMES[saved] ? saved : 'indigo';
+    return THEMES[saved] ? saved : 'caroline';
 };
 
 /* critical.js already stamped data-theme; just sync the meta tag here */
@@ -296,7 +218,7 @@ const initLogo = () => {
     const uHighlightColor = gl.getUniformLocation(program, 'uHighlightColor');
 
     const initialThemeKey = getSavedTheme();
-    const initialTheme = THEMES[initialThemeKey] || THEMES.indigo;
+    const initialTheme = THEMES[initialThemeKey] || THEMES.caroline;
 
     let currentShadow = [...initialTheme.logoShadow];
     let currentHighlight = [...initialTheme.logoHighlight];
@@ -399,7 +321,7 @@ const initClock = () => {
 
     const updateClock = (force = false) => {
         const now = new Date();
-        const timeFormat = root.dataset.timeFormat || '24h';
+        const timeFormat = root.dataset.timeFormat || '12h';
         const showSeconds = root.dataset.showSeconds === 'true';
         const dateFormat = root.dataset.dateFormat || 'full';
 
@@ -699,7 +621,7 @@ const initLinks = () => {
 const initSettings = () => {
     const DEFAULTS = Object.assign(
         {
-            icons: true,
+            icons: false,
             row: true,
             align: 'left',
             iconAlign: 'text',
@@ -712,7 +634,7 @@ const initSettings = () => {
             underlineDir: 'center',
             underlineSpeed: 'normal',
             underlineGap: 'normal',
-            timeFormat: '24h',
+            timeFormat: '12h',
             showSeconds: false,
             clockStyle: 'sans',
             dateStyle: 'sans',
@@ -753,7 +675,7 @@ const initSettings = () => {
         root.dataset.underlineDir = settings.underlineDir || 'center';
         root.dataset.underlineSpeed = settings.underlineSpeed || 'normal';
         root.dataset.underlineGap = settings.underlineGap || 'normal';
-        root.dataset.timeFormat = settings.timeFormat || '24h';
+        root.dataset.timeFormat = settings.timeFormat || '12h';
         root.dataset.showSeconds = settings.showSeconds ? 'true' : 'false';
         root.dataset.clockStyle = settings.clockStyle || 'sans';
         root.dataset.dateStyle = settings.dateStyle || 'sans';
@@ -814,9 +736,9 @@ const initSettings = () => {
     });
 
     // ---------- Theme controls ----------
-    const defaultTheme = (window.CONFIG && window.CONFIG.theme) || 'indigo';
+    const defaultTheme = (window.CONFIG && window.CONFIG.theme) || 'caroline';
     let currentTheme = SafeStorage.get('theme', `"${defaultTheme}"`);
-    if (!THEMES[currentTheme]) currentTheme = 'indigo';
+    if (!THEMES[currentTheme]) currentTheme = 'caroline';
 
     const themeSelect = document.getElementById('theme-select');
     if (themeSelect) {
@@ -837,7 +759,7 @@ const initSettings = () => {
     }
 
     const applyTheme = (themeName, immediate = false) => {
-        if (!THEMES[themeName]) themeName = 'indigo';
+        if (!THEMES[themeName]) themeName = 'caroline';
         currentTheme = themeName;
         root.dataset.theme = themeName;
 

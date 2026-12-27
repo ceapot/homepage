@@ -36,19 +36,17 @@ window.CONFIG = {
      * THEME
      * -----
      * Default color theme for the page.
-     * Options: 'indigo' | 'obsidian' | 'emerald' | 'crimson' | 'amber' | 'violet'
-     *          'cyberpunk' | 'dracula' | 'nord' | 'solarized' | 'tokyo'
-     *          'gruvbox' | 'monochrome' | 'c64'
+     * Options: 'caroline'
      * Can be changed anytime via the settings window.
      */
-    theme: 'indigo',
+    theme: 'caroline',
     /**
      * LAYOUT DEFAULTS
      * ---------------
      * Starting values for the settings window.
      */
     layout: {
-        icons: true,
+        icons: false,
         row: true,
         align: 'left',
         iconAlign: 'text',
@@ -63,7 +61,7 @@ window.CONFIG = {
         underlineSpeed: 'normal', // 'fast' | 'normal' | 'smooth' | 'instant'
         underlineGap: 'normal',   // 'tight' | 'normal' | 'loose'
         // Clock & Time Customization
-        timeFormat: '24h',        // '24h' | '12h' | '12h-noam'
+        timeFormat: '12h',        // '24h' | '12h' | '12h-noam'
         showSeconds: false,
         clockStyle: 'sans',       // 'sans' | 'mono' | 'dither'
         dateStyle: 'sans',        // 'sans' | 'mono' | 'dither'
