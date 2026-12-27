@@ -139,12 +139,10 @@
             sites = (window.CONFIG && window.CONFIG.links) || [
                 { name: 'Youtube', url: 'https://www.youtube.com/' },
                 { name: 'Reddit', url: 'https://www.reddit.com/' },
-                { name: 'Forums', url: 'https://cracked.st/' },
-                { name: 'Anime', url: 'https://reanime.to/' },
-                { name: 'Pinterest', url: 'https://in.pinterest.com/' },
-                { name: 'Fmhy', url: 'https://fmhy.net', icon: 'fmhy.png' },
-                { name: 'Linux', url: 'https://archive.org/details/native-linux-games-collection?tab=collection' },
-                { name: 'Cobalt', url: 'https://cobalt.meowing.de/' }
+                { name: 'Anime', url: 'https://www.crunchyroll.com/' },
+                { name: 'Github', url: 'https://github.com/' },
+                { name: 'Movies', url: 'https://jellyfin.internal.reli.cc' },
+                { name: 'Agent', url: 'https://hermes.internal.reli.cc/' }
             ];
         }
 
