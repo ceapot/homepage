@@ -16,7 +16,6 @@
     <link rel="preload" href="js/critical.js" as="script">
     <link rel="preload" href="config.js" as="script">
     <link rel="preload" href="js/app.js" as="script">
-    <!-- Configuration and critical tokens stamp synchronously in head before first paint -->
     <script src="config.js"></script>
     <script src="js/palette.js"></script>
     <script src="js/critical.js"></script>
@@ -24,14 +23,12 @@
 </head>
 
 <body>
-    <!-- SimplePage zone: settings trigger + square charcoal window -->
     <div id="settings" class="settings">
         <button id="settings-btn" class="settings-btn" type="button" aria-expanded="false"
             aria-controls="window">settings</button>
 
         <div id="window" hidden>
             <div class="panel" role="region" aria-label="Settings" data-lenis-prevent>
-                <!-- 1. DISPLAY SECTION -->
                 <section class="group" id="sec-display" aria-labelledby="group-display">
                     <div class="group-header" data-toggle-group="display">
                         <h2 id="group-display" class="group-title">display</h2>
@@ -85,7 +82,6 @@
 
                 <hr>
 
-                <!-- 2. HOVER UNDERLINE CUSTOMIZATION -->
                 <section class="group" id="sec-underline" aria-labelledby="group-underline">
                     <div class="group-header" data-toggle-group="underline">
                         <h2 id="group-underline" class="group-title">hover underline</h2>
@@ -136,7 +132,6 @@
 
                 <hr>
 
-                <!-- 3. CLOCK & TIME VARIANTS -->
                 <section class="group" id="sec-clock" aria-labelledby="group-clock">
                     <div class="group-header" data-toggle-group="clock">
                         <h2 id="group-clock" class="group-title">clock &amp; time</h2>
@@ -195,7 +190,6 @@
 
                 <hr>
 
-                <!-- 4. LINKS SECTION -->
                 <section class="group" id="sec-links" aria-labelledby="group-links">
                     <div class="group-header" data-toggle-group="links">
                         <h2 id="group-links" class="group-title">links</h2>
@@ -223,7 +217,6 @@
         </div>
     </div>
 
-    <!-- Helium zone: dither logo, clock, then the links on the same stage -->
     <main class="stage">
         <div class="logo-wrap">
             <canvas id="app-3d" aria-hidden="true"></canvas>
@@ -234,13 +227,11 @@
             <p id="date"></p>
         </div>
 
-        <!-- dithered seam: hands the stage over from Helium's sans to SimplePage's mono -->
         <div class="seam" aria-hidden="true"></div>
 
         <nav id="link-container" class="link-container" aria-label="Links"></nav>
     </main>
 
-    <!-- Phase 2: Renders clock, date, links, and logo canvas frame 1 synchronously before first paint -->
     <script src="js/critical.js"></script>
     <script src="js/app.js"></script>
     <script src="assets/vendor/lenis.min.js" defer></script>

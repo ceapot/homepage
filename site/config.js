@@ -1,27 +1,9 @@
-/**
- * PROJECT HELIUM - CONFIGURATION
- * ----------------------------
- * Use this file to customize the look and feel of your search page.
- * No coding experience required! Just change the values below.
- */
-
-
 window.CONFIG = {
     animation: {
-        // How fast the 3D logo spins (higher = faster)
         speedX: 0.0003,
         speedY: 0.0005,
-        // How big the logo appears on screen
         scale: 1.5
     },
-    /**
-     * LINKS
-     * -----
-     * The default list shown under the clock. Anything you add or
-     * remove from the settings window is saved in the browser and
-     * takes over from this list ("reset links" brings it back).
-     * name: the label, url: where it goes, icon: optional custom icon
-     */
     links: [
         { name: 'Youtube', url: 'https://www.youtube.com/' },
         { name: 'Reddit', url: 'https://www.reddit.com/' },
@@ -32,20 +14,10 @@ window.CONFIG = {
         { name: 'Linux', url: 'https://archive.org/details/native-linux-games-collection?tab=collection' },
         { name: 'Cobalt', url: 'https://cobalt.meowing.de/' }
     ],
-    /**
-     * PALETTE
-     * -------
-     * Colors follow the base16 scheme configured in the dotfiles repo.
-     */
     palette: {
         configUrl: 'https://raw.githubusercontent.com/ceapot/dotfiles/main/modules/autoload/config.nix',
         schemesBaseUrl: 'https://raw.githubusercontent.com/tinted-theming/schemes/master/base16/'
     },
-    /**
-     * LAYOUT DEFAULTS
-     * ---------------
-     * Starting values for the settings window.
-     */
     layout: {
         icons: false,
         row: true,
@@ -55,23 +27,19 @@ window.CONFIG = {
         hideDate: false,
         hideSeparator: false,
         hideLinks: false,
-        // Hover Underline Customization
-        underlineStyle: 'dither', // 'dither' | 'solid' | 'dashed' | 'dotted' | 'double' | 'none'
-        underlineDir: 'center',   // 'center' | 'left' | 'right' | 'instant'
-        underlineSpeed: 'normal', // 'fast' | 'normal' | 'smooth' | 'instant'
-        underlineGap: 'normal',   // 'tight' | 'normal' | 'loose'
-        // Clock & Time Customization
-        timeFormat: '12h-noam',   // '24h' | '12h' | '12h-noam'
+        underlineStyle: 'dither',
+        underlineDir: 'center',
+        underlineSpeed: 'normal',
+        underlineGap: 'normal',
+        timeFormat: '12h-noam',
         showSeconds: false,
-        clockStyle: 'sans',       // 'sans' | 'mono' | 'dither'
-        dateStyle: 'sans',        // 'sans' | 'mono' | 'dither'
-        clockSize: 'normal',      // 'compact' | 'normal' | 'giant'
-        dateFormat: 'full'        // 'full' | 'short' | 'iso' | 'retro'
+        clockStyle: 'sans',
+        dateStyle: 'sans',
+        clockSize: 'normal',
+        dateFormat: 'full'
     },
     search: {
-        // The default engine to use if you don't use a !bang
         default: 'google',
-        // URLs for the standard search engines
         engineUrls: {
             google: 'https://www.google.com/search?q=',
             duckduckgo: 'https://duckduckgo.com/?q=',
@@ -81,14 +49,6 @@ window.CONFIG = {
             chatgpt: 'https://chatgpt.com/?q='
         }
     },
-    /**
-     * SEARCH SHORTCUTS (!bangs)
-     * ------------------------
-     * Add your own here! 
-     * trigger: what you type (e.g., !g)
-     * name: the display name
-     * url: the search URL with {q} where the search text goes
-     */
     bangsList: [
         { trigger: '!g', name: 'Google', url: 'https://www.google.com/search?q={q}' },
         { trigger: '!yt', name: 'YouTube', url: 'https://www.youtube.com/results?search_query={q}' },

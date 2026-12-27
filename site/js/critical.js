@@ -1,15 +1,3 @@
-/* ============================================================
-   PROJECT HELIUM - critical.js
-   ------------------------------------------------------------
-   Two-phase critical rendering engine:
-   Phase 1 (in <head>): stamps data-* attributes on <html> synchronously
-     before first paint so CSS applies the palette and layout tokens.
-   Phase 2 (right after <main>): populates the clock, date, links, and
-     draws the 3D dither logo frame 1 synchronously BEFORE the browser paints.
-   Eliminates both the flash of default palette / clock and the split second
-   of empty space / missing components on startup.
-   ============================================================ */
-
 (function () {
     'use strict';
 
@@ -25,9 +13,6 @@
         }
     }
 
-    // ============================================================
-    // PHASE 1: Head initialization (stamps data-* attributes on <html>)
-    // ============================================================
     if (!root.dataset.criticalPhase1Done) {
         if (window.HeliumPalette) window.HeliumPalette.init();
 
@@ -66,9 +51,6 @@
         root.dataset.criticalPhase1Done = 'true';
     }
 
-    // ============================================================
-    // PHASE 2: Synchronously render stage components if parsed
-    // ============================================================
     if (document.getElementById('clock') || document.getElementById('link-container')) {
         renderClock();
         renderLinks();
@@ -253,7 +235,6 @@
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
         gl.useProgram(prog);
 
-        /* NixOS snowflake: one arm polygon extruded in 3D, repeated every 60 degrees. */
         var points = [
             [-97.563, 5.399], [24.634, 217.074], [-31.523, 217.601],
             [-64.147, 160.732], [-97.003, 217.297], [-124.906, 217.286],

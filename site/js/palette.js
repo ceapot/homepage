@@ -1,11 +1,3 @@
-/* ============================================================
-   BASE16 PALETTE
-   ------------------------------------------------------------
-   Reads the active base16 scheme from the dotfiles repo, turns
-   it into the CSS tokens used by the page, and caches the last
-   good palette in localStorage for instant first paint.
-   ============================================================ */
-
 (function () {
     'use strict';
 
@@ -17,7 +9,6 @@
         'base0C', 'base0D', 'base0E', 'base0F'
     ];
 
-    /* Offline/first-load fallback only. The live palette comes from dotfiles. */
     const FALLBACK_PALETTE = {
         base00: '#1c1213', base01: '#3a2425', base02: '#563837', base03: '#6d4745',
         base04: '#8b5d57', base05: '#a87569', base06: '#c58d7b', base07: '#e3a68c',

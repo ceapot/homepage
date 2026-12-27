@@ -1,13 +1,3 @@
-/* ============================================================
-   PROJECT HELIUM - app.js
-   ------------------------------------------------------------
-   Kept intentionally lean for instant startup:
-     - a hand-rolled WebGL spinner (replaces the 592KB three.js)
-     - the clock
-   SimplePage-style features (links, settings) plug in at the
-   bottom; SafeStorage below is there for their persistence.
-   ============================================================ */
-
 const _perfStart = performance.now();
 
 const SafeStorage = {
@@ -33,11 +23,6 @@ const SafeStorage = {
 
 const root = document.documentElement;
 
-/* ------------------------------------------------------------
-   Session Lifecycle & Instant Startup Continuity
-   - data-session is already set by critical.js
-   - Here we only manage the rotation anchor and heartbeat
-   ------------------------------------------------------------ */
 const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
 const nowTime = Date.now();
 const isNewSession = root.dataset.session === 'new';
@@ -48,7 +33,6 @@ if (isNewSession || !rotationAnchor) {
     SafeStorage.set('rotation_anchor', rotationAnchor);
 }
 
-// Cross-tab session heartbeat
 const pingSession = () => SafeStorage.set('last_active_time', Date.now());
 pingSession();
 setInterval(pingSession, 2000);
@@ -58,12 +42,8 @@ document.addEventListener('visibilitychange', () => {
     if (!document.hidden) pingSession();
 });
 
-// Global logo hook stub so it can be called safely at any time
 window.setLogoColors = (shadow, highlight) => {};
 
-/* ------------------------------------------------------------
-   Spinning dither logo - raw WebGL, one draw call, no libraries
-   ------------------------------------------------------------ */
 const initLogo = () => {
     const canvas = document.getElementById('app-3d');
     if (!canvas) return;
@@ -144,7 +124,6 @@ const initLogo = () => {
     }
     gl.useProgram(program);
 
-    /* NixOS snowflake: one arm polygon extruded in 3D, repeated every 60 degrees. */
     const buildGeometry = () => {
         const points = [
             [-97.563, 5.399], [24.634, 217.074], [-31.523, 217.601],
@@ -268,10 +247,6 @@ const initLogo = () => {
         }
     };
 
-    // Fixed low-res buffer, upscaled with image-rendering: pixelated so
-    // the checkerboard dither stays chunky (same trick as before).
-    // The display size goes through --logo-size so CSS can shrink it
-    // on short screens.
     const anim = (window.CONFIG && window.CONFIG.animation) || {};
     const displayScale = anim.scale || 1.5;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -283,7 +258,6 @@ const initLogo = () => {
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(0, 0, 0, 0);
 
-    // 45 degree perspective, camera at z = 10 (matches the old scene)
     const fov = Math.PI / 4;
     const near = 0.1, far = 100;
     const f = 1 / Math.tan(fov / 2);
@@ -305,14 +279,12 @@ const initLogo = () => {
     const draw = () => {
         const scale = 1;
 
-        // Continuous rotation physics: continues smoothly where it left off across tabs
         const totalElapsed = (Date.now() - rotationAnchor);
         const rx = (totalElapsed * speedX) % (Math.PI * 2);
         const ry = (totalElapsed * speedY) % (Math.PI * 2);
         const sa = Math.sin(rx), ca = Math.cos(rx);
         const sb = Math.sin(ry), cb = Math.cos(ry);
 
-        // column-major Rx * Ry, scaled, translated to z = -10 (view)
         modelView.set([
             cb * scale, sa * sb * scale, -ca * sb * scale, 0,
             0, ca * scale, sa * scale, 0,
@@ -328,7 +300,6 @@ const initLogo = () => {
         gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
     };
 
-    // Render frame 1 immediately and synchronously so canvas is ready before first paint
     draw();
 
     const loop = () => {
@@ -345,9 +316,6 @@ const initLogo = () => {
     });
 };
 
-/* ------------------------------------------------------------
-   Clock
-   ------------------------------------------------------------ */
 const initClock = () => {
     const clockEl = document.getElementById('clock');
     const dateEl = document.getElementById('date');
@@ -429,17 +397,9 @@ const initClock = () => {
     setInterval(updateClock, 1000);
 };
 
-/* ------------------------------------------------------------
-   Favicons (from SimplePage)
-   Each site's icon is found once, shrunk to a small PNG data URL
-   and cached in SafeStorage. If the browser won't let us read the
-   pixels (no CORS), DuckDuckGo's icon URL is cached instead so we
-   never repeat the lookup on the next new tab.
-   ------------------------------------------------------------ */
 const ICON_PREFIX = 'icon-v5:';
-const pendingIcons = {}; // one lookup per site, even if several links share it
+const pendingIcons = {};
 
-// Load any image URL and return it as a small PNG data URL (null on failure)
 const toDataURL = (url) => new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -480,7 +440,6 @@ const findIcon = async (pageUrl) => {
     return ddg;
 };
 
-// Swap the square initial for the real icon, but only once it has loaded
 const addFavicon = (a) => {
     const placeholder = a.querySelector('.glyph');
     const show = (src) => {
@@ -506,9 +465,6 @@ const addFavicon = (a) => {
     pendingIcons[origin].then(show);
 };
 
-/* ------------------------------------------------------------
-   Links (from SimplePage) - rendered into Helium's #link-container
-   ------------------------------------------------------------ */
 const initLinks = () => {
     const linkContainer = document.getElementById('link-container');
     if (!linkContainer) return;
@@ -526,7 +482,6 @@ const initLinks = () => {
     let sites = loadSites();
     const saveSites = () => SafeStorage.set('sites', sites);
 
-    // Accepts "example.com" or a full URL; only http(s) is allowed
     const normalizeURL = (input) => {
         let v = input.trim();
         if (!v) return null;
@@ -548,7 +503,6 @@ const initLinks = () => {
             a.href = site.url;
             if (site.icon) a.dataset.icon = site.icon;
 
-            // Check if icon is already cached or explicitly defined
             let cachedIcon = site.icon || null;
             let origin = '';
             try {
@@ -560,7 +514,6 @@ const initLinks = () => {
 
             let iconEl;
             if (cachedIcon) {
-                // Instantly render cached or static favicon synchronously - no flash!
                 iconEl = document.createElement('img');
                 iconEl.className = 'icon';
                 iconEl.src = cachedIcon;
@@ -570,7 +523,6 @@ const initLinks = () => {
                 iconEl.decoding = 'async';
                 iconEl.referrerPolicy = 'no-referrer';
             } else {
-                // Fallback glyph placeholder while asynchronously fetching
                 iconEl = document.createElement('span');
                 iconEl.className = 'icon glyph';
                 iconEl.setAttribute('aria-hidden', 'true');
@@ -600,7 +552,6 @@ const initLinks = () => {
 
     };
 
-    // remove (event delegation, so it survives re-renders)
     linkContainer.addEventListener('click', (e) => {
         const btn = e.target.closest('.remove');
         if (!btn) return;
@@ -608,7 +559,6 @@ const initLinks = () => {
         const [removed] = sites.splice(Number(btn.dataset.index), 1);
         saveSites();
 
-        // drop the cached icon if no other link uses that site
         const origin = new URL(removed.url).origin;
         if (!sites.some((s) => new URL(s.url).origin === origin)) {
             SafeStorage.remove(ICON_PREFIX + origin);
@@ -617,7 +567,6 @@ const initLinks = () => {
         renderLinks();
     });
 
-    // add
     const addForm = document.getElementById('add-form');
     const urlInput = addForm.elements.url;
 
@@ -638,7 +587,6 @@ const initLinks = () => {
         addForm.reset();
     });
 
-    // reset to the default list
     document.getElementById('reset-sites').addEventListener('click', () => {
         if (!confirm('Reset links to the defaults?')) return;
         sites = defaultSites();
@@ -649,9 +597,6 @@ const initLinks = () => {
     renderLinks();
 };
 
-/* ------------------------------------------------------------
-   Settings window (from SimplePage)
-   ------------------------------------------------------------ */
 const initSettings = () => {
     const DEFAULTS = Object.assign(
         {
@@ -684,7 +629,7 @@ const initSettings = () => {
     const setMenu = (open) => {
         win.hidden = !open;
         btn.setAttribute('aria-expanded', String(open));
-        root.dataset.menu = open ? 'open' : 'closed'; // CSS uses this to shift the stage
+        root.dataset.menu = open ? 'open' : 'closed';
         if (open && window.panelLenis) {
             requestAnimationFrame(() => window.panelLenis.resize());
         }
@@ -692,7 +637,6 @@ const initSettings = () => {
     setMenu(false);
 
     const applySettings = () => {
-        // CSS reads these attributes
         root.dataset.icons = settings.icons;
         root.dataset.row = settings.row;
         root.dataset.align = settings.align;
@@ -712,7 +656,6 @@ const initSettings = () => {
         root.dataset.clockSize = settings.clockSize || 'normal';
         root.dataset.dateFormat = settings.dateFormat || 'full';
 
-        // keep the controls in sync with the saved values
         document.querySelectorAll('[data-setting]').forEach((box) => {
             box.checked = !!settings[box.dataset.setting];
         });
@@ -722,13 +665,11 @@ const initSettings = () => {
             b.setAttribute('aria-pressed', String(active));
         });
 
-        // Live refresh clock
         if (window.refreshClock) window.refreshClock();
 
         SafeStorage.set('settings_v3', settings);
     };
 
-    // ---------- Collapsible Section Groups ----------
     const collapsedState = SafeStorage.get('collapsed_groups', '{}');
     document.querySelectorAll('.group-header').forEach((header) => {
         const groupEl = header.closest('.group');
@@ -757,7 +698,6 @@ const initSettings = () => {
         });
     });
 
-    // checkboxes
     document.querySelectorAll('[data-setting]').forEach((box) => {
         box.addEventListener('change', () => {
             settings[box.dataset.setting] = box.checked;
@@ -765,7 +705,6 @@ const initSettings = () => {
         });
     });
 
-    // segmented controls (text align, icon align, underline, clock, date)
     document.querySelectorAll('.segmented button[data-key]').forEach((b) => {
         b.addEventListener('click', () => {
             settings[b.dataset.key] = b.dataset.value;
@@ -773,16 +712,13 @@ const initSettings = () => {
         });
     });
 
-    // edit mode (shows the × buttons); not saved, so it always starts off
     root.dataset.editing = 'false';
     document.getElementById('opt-edit').addEventListener('change', (e) => {
         root.dataset.editing = e.target.checked;
     });
 
-    // open/close the settings window
     btn.addEventListener('click', () => setMenu(win.hidden));
     document.addEventListener('click', (e) => {
-        // clicking outside closes it, except on the × buttons so you can remove several in a row
         if (!e.target.closest('#settings, .remove')) setMenu(false);
     });
     document.addEventListener('keydown', (e) => {
@@ -795,12 +731,6 @@ const initSettings = () => {
     applySettings();
 };
 
-/* ------------------------------------------------------------
-   Lenis Smooth Scrolling
-   Official Lenis library integration running on requestAnimationFrame.
-   Tuned for responsive, momentum-interpolated scrolling matching
-   the Hermes Agent website: responsive wheel, lerp 0.1, native touch.
-   ------------------------------------------------------------ */
 const initLenis = () => {
     if (typeof Lenis === 'undefined') {
         window.addEventListener('load', () => {
@@ -854,12 +784,6 @@ const start = () => {
     initPalette();
     initClock();
 
-    /* ------------------------------------------------------------
-       SimplePage-style features (link grid, settings window,
-       favicon cache), using #link-container and SafeStorage.
-       Settings go first so the layout attributes are in place
-       before the links render.
-       ------------------------------------------------------------ */
     initSettings();
     initLinks();
     initLenis();

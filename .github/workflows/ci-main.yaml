@@ -28,10 +28,6 @@ jobs:
         with:
           path: 'site'
 
-  # Upload and deploy are separate jobs on purpose. Running them as consecutive
-  # steps of one job races the Actions artifact listing, which can lag behind
-  # finalization and fail with "No artifacts named github-pages".
-  # https://github.com/actions/deploy-pages/issues/451
   deploy:
     needs: build
     environment:
