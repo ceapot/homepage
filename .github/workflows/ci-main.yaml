@@ -26,7 +26,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: '.'
+          path: 'site'
 
   # Upload and deploy are separate jobs on purpose. Running them as consecutive
   # steps of one job races the Actions artifact listing, which can lag behind
