@@ -46,11 +46,6 @@
         );
     };
 
-    const shade = (hex, factor) => {
-        const c = hexToRgb(hex);
-        return rgbToHex(c[0] * factor, c[1] * factor, c[2] * factor);
-    };
-
     const channels = (hex) => hexToRgb(hex).join(', ');
     const unit = (hex) => hexToRgb(hex).map((v) => Number((v / 255).toFixed(3)));
 
@@ -86,37 +81,18 @@
     };
 
     const buildTokens = (name, palette) => {
-        const accent = palette.base00;
-        const accentMid = palette.base01;
-        const accentLight = palette.base02;
-        const lightAccent = palette.base0A;
-        const highlight = palette.base07;
-        const panelBg = mix(palette.base00, palette.base01, 0.45);
-        const surface = palette.base00;
-
         return {
             name,
             palette,
-            themeColor: surface,
-            logoShadow: unit(lightAccent),
-            logoHighlight: unit(mix(highlight, '#ffffff', 0.45)),
-            favicon: buildFavicon(lightAccent),
+            themeColor: palette.base00,
+            logoShadow: unit(palette.base0A),
+            logoHighlight: unit(mix(palette.base07, '#ffffff', 0.45)),
+            favicon: buildFavicon(palette.base0A),
             css: {
-                '--accent': accent,
-                '--accent-mid': accentMid,
-                '--accent-light': accentLight,
-                '--el': channels(lightAccent),
-                '--ink': channels(shade(palette.base00, 0.5)),
-                '--sp-background': shade(palette.base00, 0.72),
-                '--sp-panel-bg': panelBg,
-                '--sp-dark-accent': panelBg,
-                '--sp-surface': surface,
-                '--sp-accent': accentLight,
-                '--sp-light-accent': lightAccent,
-                '--sp-highlight': highlight,
-                '--sp-text': highlight,
-                '--sp-muted': palette.base06,
-                '--danger': palette.base08
+                '--accent': palette.base00,
+                '--accent-mid': palette.base01,
+                '--accent-light': palette.base02,
+                '--el': channels(palette.base0A)
             }
         };
     };
@@ -196,10 +172,9 @@
         }
     };
 
+    init();
     window.HeliumPalette = {
-        init,
         refresh,
-        applyTokens,
         getCurrentTokens: () => currentTokens || init()
     };
 })();

@@ -1,67 +1,10 @@
-const _perfStart = performance.now();
-
-const SafeStorage = {
-    prefix: 'helium_',
-    get: (key, fallback = '[]') => {
-        try {
-            return JSON.parse(localStorage.getItem(SafeStorage.prefix + key) || fallback);
-        } catch (e) {
-            return JSON.parse(fallback);
-        }
-    },
-    set: (key, value) => {
-        try {
-            localStorage.setItem(SafeStorage.prefix + key, JSON.stringify(value));
-        } catch (e) { }
-    }
-};
-
 const root = document.documentElement;
-
-const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
-const nowTime = Date.now();
-const isNewSession = root.dataset.session === 'new';
-
-let rotationAnchor = Number(SafeStorage.get('rotation_anchor', '0'));
-if (isNewSession || !rotationAnchor) {
-    rotationAnchor = nowTime;
-    SafeStorage.set('rotation_anchor', rotationAnchor);
-}
-
-const pingSession = () => SafeStorage.set('last_active_time', Date.now());
-pingSession();
-setInterval(pingSession, 2000);
-window.addEventListener('beforeunload', pingSession);
-window.addEventListener('pagehide', pingSession);
-document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) pingSession();
-});
 
 window.setLogoColors = (shadow, highlight) => {};
 
 const initLogo = () => {
     const canvas = document.getElementById('app-3d');
     if (!canvas) return;
-
-    if (window.__heliumLogo) {
-        window.setLogoColors = (shadow, highlight, immediate = false) => {
-            window.__heliumLogo.setColors(shadow, highlight, immediate);
-        };
-        let running = true;
-        const loop = () => {
-            if (!running) return;
-            window.__heliumLogo.draw();
-            requestAnimationFrame(loop);
-        };
-        requestAnimationFrame(loop);
-
-        document.addEventListener('visibilitychange', () => {
-            const wasPaused = !running;
-            running = !document.hidden;
-            if (wasPaused && running) requestAnimationFrame(loop);
-        });
-        return;
-    }
 
     const gl = canvas.getContext('webgl', {
         alpha: true,
@@ -242,12 +185,10 @@ const initLogo = () => {
         }
     };
 
-    const anim = (window.CONFIG && window.CONFIG.animation) || {};
-    const displayScale = anim.scale || 1.5;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = 64 * dpr;
     canvas.height = 64 * dpr;
-    root.style.setProperty('--logo-scale', displayScale);
+    root.style.setProperty('--logo-scale', 1.5);
     gl.viewport(0, 0, canvas.width, canvas.height);
 
     gl.enable(gl.DEPTH_TEST);
@@ -265,9 +206,9 @@ const initLogo = () => {
     ]);
     gl.uniformMatrix4fv(uProjection, false, projection);
 
-    const speedX = anim.speedX || 0.0003;
-    const speedY = anim.speedY || 0.0005;
-
+    const speedX = 0.0003;
+    const speedY = 0.0005;
+    const rotationAnchor = Date.now();
     const modelView = new Float32Array(16);
     let running = true;
 
@@ -316,148 +257,32 @@ const initClock = () => {
     const dateEl = document.getElementById('date');
     let lastRenderKey = '';
 
-    const updateClock = (force = false) => {
+    const updateClock = () => {
         const now = new Date();
-        const timeFormat = root.dataset.timeFormat || '12h-noam';
-        const showSeconds = root.dataset.showSeconds === 'true';
-        const dateFormat = root.dataset.dateFormat || 'full';
-
-        let hours = now.getHours();
-        let ampm = '';
-
-        if (timeFormat === '12h' || timeFormat === '12h-noam') {
-            ampm = hours >= 12 ? 'PM' : 'AM';
-            hours = hours % 12;
-            if (hours === 0) hours = 12;
-        }
-
-        const hStr = timeFormat === '24h' ? String(hours).padStart(2, '0') : String(hours);
+        const hours = now.getHours() % 12 || 12;
+        const hStr = String(hours);
         const mStr = String(now.getMinutes()).padStart(2, '0');
-        const sStr = String(now.getSeconds()).padStart(2, '0');
+        const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        const renderKey = `${hStr}:${mStr}:${dateStr}`;
+        if (renderKey === lastRenderKey) return;
+        lastRenderKey = renderKey;
 
-        const renderKey = force ? '' : `${hStr}:${mStr}:${showSeconds ? sStr : ''}:${timeFormat}:${dateFormat}`;
-        if (renderKey !== lastRenderKey) {
-            lastRenderKey = renderKey;
+        if (clockEl) {
+            clockEl.replaceChildren();
+            clockEl.append(document.createTextNode(hStr));
 
-            if (clockEl) {
-                clockEl.replaceChildren();
-                clockEl.append(document.createTextNode(hStr));
-
-                const colon = document.createElement('span');
-                colon.className = 'colon';
-                colon.textContent = ':';
-                clockEl.append(colon);
-                clockEl.append(document.createTextNode(mStr));
-
-                if (showSeconds) {
-                    const secSpan = document.createElement('span');
-                    secSpan.className = 'clock-sec';
-                    secSpan.textContent = ':' + sStr;
-                    clockEl.append(secSpan);
-                }
-
-                if (timeFormat === '12h') {
-                    const ampmSpan = document.createElement('span');
-                    ampmSpan.className = 'clock-ampm';
-                    ampmSpan.textContent = ampm;
-                    clockEl.append(ampmSpan);
-                }
-            }
-
-            if (dateEl) {
-                let dateStr = '';
-                if (dateFormat === 'short') {
-                    dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-                } else if (dateFormat === 'iso') {
-                    const y = now.getFullYear();
-                    const m = String(now.getMonth() + 1).padStart(2, '0');
-                    const d = String(now.getDate()).padStart(2, '0');
-                    dateStr = `${y}-${m}-${d}`;
-                } else if (dateFormat === 'retro') {
-                    const d = String(now.getDate()).padStart(2, '0');
-                    const m = String(now.getMonth() + 1).padStart(2, '0');
-                    const y = now.getFullYear();
-                    const day = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-                    dateStr = `${d}.${m}.${y} // ${day}`;
-                } else {
-                    dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-                }
-                dateEl.textContent = dateStr;
-            }
+            const colon = document.createElement('span');
+            colon.className = 'colon';
+            colon.textContent = ':';
+            clockEl.append(colon);
+            clockEl.append(document.createTextNode(mStr));
         }
+
+        if (dateEl) dateEl.textContent = dateStr;
     };
 
     updateClock();
-    window.refreshClock = () => updateClock(true);
     setInterval(updateClock, 1000);
-};
-
-const ICON_PREFIX = 'icon-v5:';
-const pendingIcons = {};
-
-const toDataURL = (url) => new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.referrerPolicy = 'no-referrer';
-    img.onerror = () => resolve(null);
-    img.onload = () => {
-        try {
-            const s = Math.min(1, 64 / Math.max(img.naturalWidth, img.naturalHeight));
-            const c = document.createElement('canvas');
-            c.width = Math.round(img.naturalWidth * s) || 64;
-            c.height = Math.round(img.naturalHeight * s) || 64;
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            resolve(c.toDataURL('image/png'));
-        } catch (e) { resolve(null); }
-    };
-    img.src = url;
-});
-
-const findIcon = async (pageUrl) => {
-    const { origin, hostname } = new URL(pageUrl);
-    const urls = [];
-
-    try {
-        const res = await fetch(pageUrl, { signal: AbortSignal.timeout(5000) });
-        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-        doc.querySelectorAll('link[rel~="apple-touch-icon"], link[rel~="icon"]').forEach((l) =>
-            urls.push(new URL(l.getAttribute('href'), res.url).href)
-        );
-    } catch (e) { }
-
-    const ddg = `https://icons.duckduckgo.com/ip3/${hostname}.ico`;
-    urls.push(`${origin}/favicon.ico`, ddg);
-
-    for (const url of new Set(urls)) {
-        const data = await toDataURL(url);
-        if (data) return data;
-    }
-    return ddg;
-};
-
-const addFavicon = (a) => {
-    const placeholder = a.querySelector('.glyph');
-    const show = (src) => {
-        const img = new Image(20, 20);
-        img.className = 'icon';
-        img.alt = '';
-        img.decoding = 'async';
-        img.referrerPolicy = 'no-referrer';
-        img.onload = () => placeholder.replaceWith(img);
-        img.src = src;
-    };
-
-    if (a.dataset.icon) return show(a.dataset.icon);
-
-    const origin = new URL(a.href).origin;
-    const cached = SafeStorage.get(ICON_PREFIX + origin, 'null');
-    if (cached) return show(cached);
-
-    pendingIcons[origin] ??= findIcon(a.href).then((icon) => {
-        SafeStorage.set(ICON_PREFIX + origin, icon);
-        return icon;
-    });
-    pendingIcons[origin].then(show);
 };
 
 const initLinks = () => {
@@ -475,213 +300,15 @@ const initLinks = () => {
 
         const a = document.createElement('a');
         a.href = site.url;
-        if (site.icon) a.dataset.icon = site.icon;
-
-        let cachedIcon = site.icon || null;
-        try {
-            const origin = new URL(site.url, window.location.href).origin;
-            if (!cachedIcon) {
-                cachedIcon = SafeStorage.get(ICON_PREFIX + origin, null);
-            }
-        } catch (e) { }
-
-        let iconEl;
-        if (cachedIcon) {
-            iconEl = document.createElement('img');
-            iconEl.className = 'icon';
-            iconEl.src = cachedIcon;
-            iconEl.alt = '';
-            iconEl.width = 20;
-            iconEl.height = 20;
-            iconEl.decoding = 'async';
-            iconEl.referrerPolicy = 'no-referrer';
-        } else {
-            iconEl = document.createElement('span');
-            iconEl.className = 'icon glyph';
-            iconEl.setAttribute('aria-hidden', 'true');
-            iconEl.textContent = site.name.trim().charAt(0) || '\u00b7';
-        }
 
         const label = document.createElement('span');
         label.className = 'label';
         label.textContent = site.name;
-        a.append(iconEl, label);
+        a.append(label);
 
         row.append(a);
         linkContainer.append(row);
-
-        if (!cachedIcon) {
-            addFavicon(a);
-        }
     });
-};
-
-const initSettings = () => {
-    const DEFAULTS = Object.assign(
-        {
-            icons: false,
-            row: true,
-            align: 'left',
-            iconAlign: 'text',
-            hideClock: false,
-            hideDate: false,
-            hideSeparator: false,
-            hideLinks: false,
-            underlineStyle: 'dither',
-            underlineDir: 'center',
-            underlineSpeed: 'normal',
-            underlineGap: 'normal',
-            timeFormat: '12h-noam',
-            showSeconds: false,
-            clockStyle: 'sans',
-            dateStyle: 'sans',
-            clockSize: 'compact',
-            dateFormat: 'full'
-        },
-        (window.CONFIG && window.CONFIG.layout) || {}
-    );
-    const settings = Object.assign({}, DEFAULTS, SafeStorage.get('settings_v4', '{}'));
-
-    const btn = document.getElementById('settings-btn');
-    const win = document.getElementById('window');
-
-    const setMenu = (open) => {
-        win.hidden = !open;
-        btn.setAttribute('aria-expanded', String(open));
-        root.dataset.menu = open ? 'open' : 'closed';
-        if (open && window.panelLenis) {
-            requestAnimationFrame(() => window.panelLenis.resize());
-        }
-    };
-    setMenu(false);
-
-    const applySettings = () => {
-        root.dataset.icons = settings.icons;
-        root.dataset.row = settings.row;
-        root.dataset.align = settings.align;
-        root.dataset.iconAlign = settings.iconAlign;
-        root.dataset.hideClock = settings.hideClock;
-        root.dataset.hideDate = settings.hideDate;
-        root.dataset.hideSeparator = settings.hideSeparator;
-        root.dataset.hideLinks = settings.hideLinks;
-        root.dataset.underlineStyle = settings.underlineStyle || 'dither';
-        root.dataset.underlineDir = settings.underlineDir || 'center';
-        root.dataset.underlineSpeed = settings.underlineSpeed || 'normal';
-        root.dataset.underlineGap = settings.underlineGap || 'normal';
-        root.dataset.timeFormat = settings.timeFormat || '12h-noam';
-        root.dataset.showSeconds = settings.showSeconds ? 'true' : 'false';
-        root.dataset.clockStyle = settings.clockStyle || 'sans';
-        root.dataset.dateStyle = settings.dateStyle || 'sans';
-        root.dataset.clockSize = settings.clockSize || 'compact';
-        root.dataset.dateFormat = settings.dateFormat || 'full';
-
-        document.querySelectorAll('[data-setting]').forEach((box) => {
-            box.checked = !!settings[box.dataset.setting];
-        });
-        document.querySelectorAll('.segmented button[data-key]').forEach((b) => {
-            const active = String(settings[b.dataset.key]) === String(b.dataset.value);
-            b.classList.toggle('active', active);
-            b.setAttribute('aria-pressed', String(active));
-        });
-
-        if (window.refreshClock) window.refreshClock();
-
-        SafeStorage.set('settings_v4', settings);
-    };
-
-    const collapsedState = SafeStorage.get('collapsed_groups', '{}');
-    document.querySelectorAll('.group-header').forEach((header) => {
-        const groupEl = header.closest('.group');
-        const groupId = header.dataset.toggleGroup || (groupEl && groupEl.id.replace('sec-', ''));
-        const toggleBtn = header.querySelector('.group-toggle-btn');
-        const toggleSymbol = header.querySelector('.toggle-symbol');
-
-        const setCollapsed = (collapsed, save = true) => {
-            if (!groupEl) return;
-            groupEl.dataset.collapsed = collapsed ? 'true' : 'false';
-            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!collapsed));
-            if (toggleSymbol) toggleSymbol.textContent = collapsed ? '+' : '−';
-            if (save && groupId) {
-                collapsedState[groupId] = collapsed;
-                SafeStorage.set('collapsed_groups', collapsedState);
-            }
-        };
-
-        if (groupId && collapsedState[groupId]) {
-            setCollapsed(true, false);
-        }
-
-        header.addEventListener('click', () => {
-            const isCurrentlyCollapsed = groupEl.dataset.collapsed === 'true';
-            setCollapsed(!isCurrentlyCollapsed, true);
-        });
-    });
-
-    document.querySelectorAll('[data-setting]').forEach((box) => {
-        box.addEventListener('change', () => {
-            settings[box.dataset.setting] = box.checked;
-            applySettings();
-        });
-    });
-
-    document.querySelectorAll('.segmented button[data-key]').forEach((b) => {
-        b.addEventListener('click', () => {
-            settings[b.dataset.key] = b.dataset.value;
-            applySettings();
-        });
-    });
-
-    btn.addEventListener('click', () => setMenu(win.hidden));
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('#settings')) setMenu(false);
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !win.hidden) {
-            setMenu(false);
-            btn.focus();
-        }
-    });
-
-    applySettings();
-};
-
-const initLenis = () => {
-    if (typeof Lenis === 'undefined') {
-        window.addEventListener('load', () => {
-            if (typeof Lenis !== 'undefined') initLenis();
-        }, { once: true });
-        return;
-    }
-
-    const windowLenis = new Lenis({
-        lerp: 0.1,
-        smoothWheel: true,
-        syncTouch: false,
-        anchors: true
-    });
-
-    const panelEl = document.querySelector('.panel');
-    let panelLenis = null;
-    if (panelEl) {
-        panelLenis = new Lenis({
-            wrapper: panelEl,
-            content: panelEl,
-            lerp: 0.1,
-            smoothWheel: true,
-            syncTouch: false,
-            autoResize: true
-        });
-        window.panelLenis = panelLenis;
-    }
-
-    function raf(time) {
-        windowLenis.raf(time);
-        if (panelLenis) panelLenis.raf(time);
-        requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
-    window.lenis = windowLenis;
 };
 
 const initPalette = () => {
@@ -697,14 +324,7 @@ const start = () => {
     initLogo();
     initPalette();
     initClock();
-
-    initSettings();
     initLinks();
-    initLenis();
-
-    const _startupMs = (performance.now() - _perfStart).toFixed(2);
-    const accent = getComputedStyle(root).getPropertyValue('--sp-light-accent').trim() || 'inherit';
-    console.log(`%c[Helium]%c Ready in ${_startupMs}ms (Instant Startup)`, `color: ${accent}; font-weight: bold;`, 'color: inherit;');
 };
 
 if (document.getElementById('app-3d') && document.getElementById('link-container')) {
