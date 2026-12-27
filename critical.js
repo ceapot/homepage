@@ -46,7 +46,7 @@
         }
 
         var configLayout = (window.CONFIG && window.CONFIG.layout) || {};
-        var settings = get('settings_v2', '{}');
+        var settings = get('settings_v3', '{}');
         if (!settings || typeof settings !== 'object') settings = {};
 
         root.dataset.icons       = settings.icons !== undefined ? settings.icons : (configLayout.icons !== undefined ? configLayout.icons : false);
@@ -62,7 +62,7 @@
         root.dataset.underlineDir   = settings.underlineDir || configLayout.underlineDir || 'center';
         root.dataset.underlineSpeed = settings.underlineSpeed || configLayout.underlineSpeed || 'normal';
         root.dataset.underlineGap   = settings.underlineGap || configLayout.underlineGap || 'normal';
-        root.dataset.timeFormat     = settings.timeFormat || configLayout.timeFormat || '12h';
+        root.dataset.timeFormat     = settings.timeFormat || configLayout.timeFormat || '12h-noam';
         root.dataset.showSeconds    = (settings.showSeconds !== undefined ? settings.showSeconds : configLayout.showSeconds) ? 'true' : 'false';
         root.dataset.clockStyle     = settings.clockStyle || configLayout.clockStyle || 'sans';
         root.dataset.dateStyle      = settings.dateStyle || configLayout.dateStyle || 'sans';
@@ -97,7 +97,7 @@
         if (!clockEl && !dateEl) return;
 
         var now = new Date();
-        var timeFormat = root.dataset.timeFormat || '12h';
+        var timeFormat = root.dataset.timeFormat || '12h-noam';
         var showSeconds = root.dataset.showSeconds === 'true';
         var dateFormat = root.dataset.dateFormat || 'full';
 

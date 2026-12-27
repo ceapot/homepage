@@ -321,7 +321,7 @@ const initClock = () => {
 
     const updateClock = (force = false) => {
         const now = new Date();
-        const timeFormat = root.dataset.timeFormat || '12h';
+        const timeFormat = root.dataset.timeFormat || '12h-noam';
         const showSeconds = root.dataset.showSeconds === 'true';
         const dateFormat = root.dataset.dateFormat || 'full';
 
@@ -634,7 +634,7 @@ const initSettings = () => {
             underlineDir: 'center',
             underlineSpeed: 'normal',
             underlineGap: 'normal',
-            timeFormat: '12h',
+            timeFormat: '12h-noam',
             showSeconds: false,
             clockStyle: 'sans',
             dateStyle: 'sans',
@@ -643,7 +643,7 @@ const initSettings = () => {
         },
         (window.CONFIG && window.CONFIG.layout) || {}
     );
-    const settings = Object.assign({}, DEFAULTS, SafeStorage.get('settings_v2', '{}'));
+    const settings = Object.assign({}, DEFAULTS, SafeStorage.get('settings_v3', '{}'));
 
     const btn = document.getElementById('settings-btn');
     const win = document.getElementById('window');
@@ -675,7 +675,7 @@ const initSettings = () => {
         root.dataset.underlineDir = settings.underlineDir || 'center';
         root.dataset.underlineSpeed = settings.underlineSpeed || 'normal';
         root.dataset.underlineGap = settings.underlineGap || 'normal';
-        root.dataset.timeFormat = settings.timeFormat || '12h';
+        root.dataset.timeFormat = settings.timeFormat || '12h-noam';
         root.dataset.showSeconds = settings.showSeconds ? 'true' : 'false';
         root.dataset.clockStyle = settings.clockStyle || 'sans';
         root.dataset.dateStyle = settings.dateStyle || 'sans';
@@ -702,7 +702,7 @@ const initSettings = () => {
         // Live refresh clock
         if (window.refreshClock) window.refreshClock();
 
-        SafeStorage.set('settings_v2', settings);
+        SafeStorage.set('settings_v3', settings);
     };
 
     // ---------- Collapsible Section Groups ----------

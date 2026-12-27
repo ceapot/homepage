@@ -61,7 +61,7 @@ window.CONFIG = {
         underlineSpeed: 'normal', // 'fast' | 'normal' | 'smooth' | 'instant'
         underlineGap: 'normal',   // 'tight' | 'normal' | 'loose'
         // Clock & Time Customization
-        timeFormat: '12h',        // '24h' | '12h' | '12h-noam'
+        timeFormat: '12h-noam',   // '24h' | '12h' | '12h-noam'
         showSeconds: false,
         clockStyle: 'sans',       // 'sans' | 'mono' | 'dither'
         dateStyle: 'sans',        // 'sans' | 'mono' | 'dither'
