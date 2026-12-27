@@ -166,33 +166,88 @@ const initLogo = () => {
     }
     gl.useProgram(program);
 
-    /* Four 0.5 x 6 x 0.5 bars, rotated 45 degrees apart (flat-shaded,
-       pre-rotated on the CPU so we only need one matrix per frame). */
+    /* NixOS snowflake: one arm polygon extruded in 3D, repeated every 60 degrees. */
     const buildGeometry = () => {
-        const hx = 0.25, hy = 3, hz = 0.25;
-        const faces = [
-            { n: [1, 0, 0], v: [[hx, -hy, -hz], [hx, hy, -hz], [hx, hy, hz], [hx, -hy, hz]] },
-            { n: [-1, 0, 0], v: [[-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz], [-hx, -hy, -hz]] },
-            { n: [0, 1, 0], v: [[-hx, hy, -hz], [-hx, hy, hz], [hx, hy, hz], [hx, hy, -hz]] },
-            { n: [0, -1, 0], v: [[-hx, -hy, hz], [-hx, -hy, -hz], [hx, -hy, -hz], [hx, -hy, hz]] },
-            { n: [0, 0, 1], v: [[-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]] },
-            { n: [0, 0, -1], v: [[hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz], [hx, hy, -hz]] }
-        ];
-        // two triangles per quad: 0,1,2 / 0,2,3
-        const order = [0, 1, 2, 0, 2, 3];
-        const verts = [];
+        const points = [
+            [-97.563, 5.399], [24.634, 217.074], [-31.523, 217.601],
+            [-64.147, 160.732], [-97.003, 217.297], [-124.906, 217.286],
+            [-139.196, 192.596], [-92.386, 112.106], [-125.615, 54.280]
+        ].map(([x, y]) => [x * 0.0138, -y * 0.0138]);
 
-        for (let i = 0; i < 4; i++) {
-            const a = (Math.PI / 4) * i;
+        let area = 0;
+        for (let i = 0; i < points.length; i++) {
+            const p = points[i], q = points[(i + 1) % points.length];
+            area += p[0] * q[1] - q[0] * p[1];
+        }
+        if (area < 0) points.reverse();
+
+        const inTri = (p, a, b, c) => {
+            const s1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+            const s2 = (c[0] - b[0]) * (p[1] - b[1]) - (c[1] - b[1]) * (p[0] - b[0]);
+            const s3 = (a[0] - c[0]) * (p[1] - c[1]) - (a[1] - c[1]) * (p[0] - c[0]);
+            return s1 >= 0 && s2 >= 0 && s3 >= 0;
+        };
+
+        const idx = points.map((_, i) => i);
+        const tris = [];
+        let guard = 0;
+        while (idx.length > 3 && guard++ < 100) {
+            let clipped = false;
+            for (let i = 0; i < idx.length; i++) {
+                const ia = idx[(i + idx.length - 1) % idx.length];
+                const ib = idx[i];
+                const ic = idx[(i + 1) % idx.length];
+                const a = points[ia], b = points[ib], c = points[ic];
+                const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+                if (cross <= 1e-8) continue;
+                let inside = false;
+                for (let k = 0; k < idx.length; k++) {
+                    const ik = idx[k];
+                    if (ik === ia || ik === ib || ik === ic) continue;
+                    if (inTri(points[ik], a, b, c)) { inside = true; break; }
+                }
+                if (inside) continue;
+                tris.push(ia, ib, ic);
+                idx.splice(i, 1);
+                clipped = true;
+                break;
+            }
+            if (!clipped) break;
+        }
+        if (idx.length === 3) tris.push(idx[0], idx[1], idx[2]);
+
+        const depth = 0.35;
+        const verts = [];
+        const push = (p, n) => verts.push(p[0], p[1], p[2], n[0], n[1], n[2]);
+
+        for (let arm = 0; arm < 6; arm++) {
+            const a = (Math.PI / 3) * arm;
             const c = Math.cos(a), s = Math.sin(a);
             const rot = (p) => [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
+            const rn = (n) => [n[0] * c - n[1] * s, n[0] * s + n[1] * c, n[2]];
 
-            for (const face of faces) {
-                const n = rot(face.n);
-                for (const idx of order) {
-                    const p = rot(face.v[idx]);
-                    verts.push(p[0], p[1], p[2], n[0], n[1], n[2]);
-                }
+            for (let t = 0; t < tris.length; t += 3) {
+                const ia = tris[t], ib = tris[t + 1], ic = tris[t + 2];
+                const a2 = points[ia], b2 = points[ib], c2 = points[ic];
+                push(rot([a2[0], a2[1], depth]), rn([0, 0, 1]));
+                push(rot([b2[0], b2[1], depth]), rn([0, 0, 1]));
+                push(rot([c2[0], c2[1], depth]), rn([0, 0, 1]));
+                push(rot([a2[0], a2[1], -depth]), rn([0, 0, -1]));
+                push(rot([c2[0], c2[1], -depth]), rn([0, 0, -1]));
+                push(rot([b2[0], b2[1], -depth]), rn([0, 0, -1]));
+            }
+
+            for (let i = 0; i < points.length; i++) {
+                const p = points[i], q = points[(i + 1) % points.length];
+                const dx = q[0] - p[0], dy = q[1] - p[1];
+                const len = Math.hypot(dx, dy) || 1;
+                const n = rn([dy / len, -dx / len, 0]);
+                const p0 = rot([p[0], p[1], -depth]);
+                const p1 = rot([p[0], p[1], depth]);
+                const p2 = rot([q[0], q[1], depth]);
+                const q2 = rot([q[0], q[1], -depth]);
+                push(p0, n); push(p1, n); push(p2, n);
+                push(p0, n); push(p2, n); push(q2, n);
             }
         }
         return new Float32Array(verts);

@@ -268,28 +268,91 @@
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
         gl.useProgram(prog);
 
-        var hx = 0.25, hy = 3, hz = 0.25;
-        var faces = [
-            { n: [1, 0, 0], v: [[hx, -hy, -hz], [hx, hy, -hz], [hx, hy, hz], [hx, -hy, hz]] },
-            { n: [-1, 0, 0], v: [[-hx, -hy, hz], [-hx, hy, hz], [-hx, hy, -hz], [-hx, -hy, -hz]] },
-            { n: [0, 1, 0], v: [[-hx, hy, -hz], [-hx, hy, hz], [hx, hy, hz], [hx, hy, -hz]] },
-            { n: [0, -1, 0], v: [[-hx, -hy, hz], [-hx, -hy, -hz], [hx, -hy, -hz], [hx, -hy, hz]] },
-            { n: [0, 0, 1], v: [[-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]] },
-            { n: [0, 0, -1], v: [[hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz], [hx, hy, -hz]] }
-        ];
-        var order = [0, 1, 2, 0, 2, 3];
-        var verts = [];
-        for (var i = 0; i < 4; i++) {
-            var a = (Math.PI / 4) * i;
-            var c = Math.cos(a), s = Math.sin(a);
-            var rot = function (p) { return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]; };
-            for (var f = 0; f < faces.length; f++) {
-                var face = faces[f];
-                var n = rot(face.n);
-                for (var o = 0; o < order.length; o++) {
-                    var p = rot(face.v[order[o]]);
-                    verts.push(p[0], p[1], p[2], n[0], n[1], n[2]);
+        /* NixOS snowflake: one arm polygon extruded in 3D, repeated every 60 degrees. */
+        var points = [
+            [-97.563, 5.399], [24.634, 217.074], [-31.523, 217.601],
+            [-64.147, 160.732], [-97.003, 217.297], [-124.906, 217.286],
+            [-139.196, 192.596], [-92.386, 112.106], [-125.615, 54.280]
+        ].map(function (p) { return [p[0] * 0.0138, -p[1] * 0.0138]; });
+
+        var area = 0;
+        for (var ai = 0; ai < points.length; ai++) {
+            var ap = points[ai], aq = points[(ai + 1) % points.length];
+            area += ap[0] * aq[1] - aq[0] * ap[1];
+        }
+        if (area < 0) points.reverse();
+
+        var inTri = function (p, a, b, c) {
+            var s1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+            var s2 = (c[0] - b[0]) * (p[1] - b[1]) - (c[1] - b[1]) * (p[0] - b[0]);
+            var s3 = (a[0] - c[0]) * (p[1] - c[1]) - (a[1] - c[1]) * (p[0] - c[0]);
+            return s1 >= 0 && s2 >= 0 && s3 >= 0;
+        };
+
+        var idx = points.map(function (_, i) { return i; });
+        var tris = [];
+        var guard = 0;
+        while (idx.length > 3 && guard++ < 100) {
+            var clipped = false;
+            for (var ti = 0; ti < idx.length; ti++) {
+                var ia = idx[(ti + idx.length - 1) % idx.length];
+                var ib = idx[ti];
+                var ic = idx[(ti + 1) % idx.length];
+                var ta = points[ia], tb = points[ib], tc = points[ic];
+                var cross = (tb[0] - ta[0]) * (tc[1] - ta[1]) - (tb[1] - ta[1]) * (tc[0] - ta[0]);
+                if (cross <= 1e-8) continue;
+                var inside = false;
+                for (var k = 0; k < idx.length; k++) {
+                    var ik = idx[k];
+                    if (ik === ia || ik === ib || ik === ic) continue;
+                    if (inTri(points[ik], ta, tb, tc)) { inside = true; break; }
                 }
+                if (inside) continue;
+                tris.push(ia, ib, ic);
+                idx.splice(ti, 1);
+                clipped = true;
+                break;
+            }
+            if (!clipped) break;
+        }
+        if (idx.length === 3) tris.push(idx[0], idx[1], idx[2]);
+
+        var depth = 0.35;
+        var verts = [];
+        var push = function (p, n) { verts.push(p[0], p[1], p[2], n[0], n[1], n[2]); };
+
+        for (var arm = 0; arm < 6; arm++) {
+            var ra = (Math.PI / 3) * arm;
+            var rc = Math.cos(ra), rs = Math.sin(ra);
+            var rot = (function (c, s) {
+                return function (p) { return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]; };
+            })(rc, rs);
+            var rn = (function (c, s) {
+                return function (n) { return [n[0] * c - n[1] * s, n[0] * s + n[1] * c, n[2]]; };
+            })(rc, rs);
+
+            for (var t = 0; t < tris.length; t += 3) {
+                var tia = tris[t], tib = tris[t + 1], tic = tris[t + 2];
+                var pa = points[tia], pb = points[tib], pc = points[tic];
+                push(rot([pa[0], pa[1], depth]), rn([0, 0, 1]));
+                push(rot([pb[0], pb[1], depth]), rn([0, 0, 1]));
+                push(rot([pc[0], pc[1], depth]), rn([0, 0, 1]));
+                push(rot([pa[0], pa[1], -depth]), rn([0, 0, -1]));
+                push(rot([pc[0], pc[1], -depth]), rn([0, 0, -1]));
+                push(rot([pb[0], pb[1], -depth]), rn([0, 0, -1]));
+            }
+
+            for (var pi = 0; pi < points.length; pi++) {
+                var pp = points[pi], pq = points[(pi + 1) % points.length];
+                var dx = pq[0] - pp[0], dy = pq[1] - pp[1];
+                var len = Math.sqrt(dx * dx + dy * dy) || 1;
+                var norm = rn([dy / len, -dx / len, 0]);
+                var v0 = rot([pp[0], pp[1], -depth]);
+                var v1 = rot([pp[0], pp[1], depth]);
+                var v2 = rot([pq[0], pq[1], depth]);
+                var v3 = rot([pq[0], pq[1], -depth]);
+                push(v0, norm); push(v1, norm); push(v2, norm);
+                push(v0, norm); push(v2, norm); push(v3, norm);
             }
         }
         var geometry = new Float32Array(verts);
