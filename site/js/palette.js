@@ -60,7 +60,7 @@
     };
 
     const parseSchemeName = (text) => {
-        const match = text.match(/^[ \t]*scheme\s*=\s*"([^"]+)"/m);
+        const match = text.replace(/\/\*[\s\S]*?\*\//g, '').match(/^[ \t]*scheme\s*=\s*"([^"]+)"/m);
         if (!match) return null;
         const value = match[1];
         const themed = value.match(/(?:^|\/)themes\/([^/"$]+)\.ya?ml$/);
@@ -145,7 +145,6 @@
 
     const fetchText = async (url) => {
         const res = await fetch(url, {
-            cache: 'no-store',
             signal: AbortSignal.timeout(5000)
         });
         if (!res.ok) {

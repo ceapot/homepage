@@ -1,7 +1,3 @@
-const root = document.documentElement;
-
-window.setLogoColors = (shadow, highlight) => {};
-
 let visibilityHandler = null;
 
 const showLogoFallback = (canvas) => {
@@ -87,47 +83,10 @@ const initLogo = () => {
             [-139.196, 192.596], [-92.386, 112.106], [-125.615, 54.280]
         ].map(([x, y]) => [x * 0.0138, -y * 0.0138]);
 
-        let area = 0;
-        for (let i = 0; i < points.length; i++) {
-            const p = points[i], q = points[(i + 1) % points.length];
-            area += p[0] * q[1] - q[0] * p[1];
-        }
-        if (area < 0) points.reverse();
-
-        const inTri = (p, a, b, c) => {
-            const s1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
-            const s2 = (c[0] - b[0]) * (p[1] - b[1]) - (c[1] - b[1]) * (p[0] - b[0]);
-            const s3 = (a[0] - c[0]) * (p[1] - c[1]) - (a[1] - c[1]) * (p[0] - c[0]);
-            return s1 >= 0 && s2 >= 0 && s3 >= 0;
-        };
-
-        const idx = points.map((_, i) => i);
-        const tris = [];
-        let guard = 0;
-        while (idx.length > 3 && guard++ < 100) {
-            let clipped = false;
-            for (let i = 0; i < idx.length; i++) {
-                const ia = idx[(i + idx.length - 1) % idx.length];
-                const ib = idx[i];
-                const ic = idx[(i + 1) % idx.length];
-                const a = points[ia], b = points[ib], c = points[ic];
-                const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-                if (cross <= 1e-8) continue;
-                let inside = false;
-                for (let k = 0; k < idx.length; k++) {
-                    const ik = idx[k];
-                    if (ik === ia || ik === ib || ik === ic) continue;
-                    if (inTri(points[ik], a, b, c)) { inside = true; break; }
-                }
-                if (inside) continue;
-                tris.push(ia, ib, ic);
-                idx.splice(i, 1);
-                clipped = true;
-                break;
-            }
-            if (!clipped) break;
-        }
-        if (idx.length === 3) tris.push(idx[0], idx[1], idx[2]);
+        const tris = [
+            0, 8, 7, 7, 6, 5, 7, 5, 4, 7, 4, 3,
+            0, 7, 3, 0, 3, 2, 2, 1, 0
+        ];
 
         const depth = 0.35;
         const verts = [];
@@ -273,7 +232,7 @@ const initLogo = () => {
         if (document.hidden) {
             running = false;
             cancelAnimationFrame(frameId);
-        } else if (!running) {
+        } else if (!running && !gl.isContextLost()) {
             running = true;
             if (!reduceMotion) frameId = requestAnimationFrame(loop);
         }

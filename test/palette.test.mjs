@@ -14,6 +14,10 @@ const SCHEME_YAML = [
     'palette:',
     ...'0123456789ABCDEF'.split('').map((c, i) => `  base0${c}: "#${String(i).padStart(2, '0')}2233"`)
 ].join('\n');
+const LEGACY_SCHEME_YAML = [
+    'scheme: "caroline"',
+    ...'0123456789ABCDEF'.split('').map((c, i) => `base0${c}: "${String(i).padStart(2, '0')}2233"`)
+].join('\n');
 
 const response = (text, status = 200) => ({
     ok: status >= 200 && status < 300,
@@ -90,6 +94,30 @@ test('refresh uses the active scheme assignment and ignores a commented one', as
     assert.ok(store.helium_palette_v1.includes('caroline'));
 });
 
+test('refresh ignores a scheme assignment inside a block comment', async () => {
+    const configText = `
+{
+  /* scheme = "commented-out";
+     scheme = "also-commented"; */
+  scheme = "\${pkgs.base16-schemes}/share/themes/caroline.yaml";
+}`;
+    const requests = [];
+    const { palette } = createContext({
+        fetch: async (url) => {
+            requests.push(url);
+            if (url === CONFIG.palette.configUrl) return response(configText);
+            if (url.endsWith('/caroline.yaml')) return response(SCHEME_YAML);
+            return response('', 404);
+        }
+    });
+
+    const tokens = await palette.refresh();
+
+    assert.equal(tokens.name, 'caroline');
+    assert.ok(!requests.some((url) => url.includes('commented-out')));
+    assert.ok(!requests.some((url) => url.includes('also-commented')));
+});
+
 test('refresh falls back to the legacy mirror only on HTTP 404', async () => {
     const configText = 'scheme = "${pkgs.base16-schemes}/share/themes/caroline.yaml";';
     const requests = [];
@@ -98,13 +126,14 @@ test('refresh falls back to the legacy mirror only on HTTP 404', async () => {
             requests.push(url);
             if (url === CONFIG.palette.configUrl) return response(configText);
             if (url.startsWith(CONFIG.palette.schemesBaseUrl)) return response('', 404);
-            return response(SCHEME_YAML);
+            return response(LEGACY_SCHEME_YAML);
         }
     });
 
     const tokens = await palette.refresh();
 
     assert.equal(tokens.name, 'caroline');
+    assert.equal(tokens.palette.base00, '#002233');
     assert.equal(requests.length, 3);
 });
 
